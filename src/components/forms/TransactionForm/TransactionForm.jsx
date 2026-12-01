@@ -127,6 +127,11 @@ export function TransactionForm({
     onSubmit?.(submitData)
   }
 
+  // Campo com erro: borda e aria-invalid pelo `error`, mensagem ligada pelo aria-describedby
+  const showError = name => Boolean(submitted && errors[name])
+  const errorProps = name =>
+    showError(name) ? { error: true, "aria-describedby": `${name}-error` } : {}
+
   const filteredCategories = categories.filter(cat => cat.type === formData.type && !cat.deleted_at)
 
   return (
@@ -153,9 +158,13 @@ export function TransactionForm({
                   }
                 }}
                 disabled={isLoading}
-                error={submitted && !!errors.type}
+                {...errorProps("type")}
               />
-              {submitted && errors.type && <span className="error-text">{errors.type}</span>}
+              {showError("type") && (
+                <span id="type-error" className="error-text">
+                  {errors.type}
+                </span>
+              )}
             </div>
 
             <div className={styles.field}>
@@ -168,13 +177,15 @@ export function TransactionForm({
                 onChange={value => handleChange("category_id", value)}
                 placeholder="Selecione uma categoria"
                 disabled={isLoading || filteredCategories.length === 0}
-                error={submitted && !!errors.category_id}
+                {...errorProps("category_id")}
               />
               {filteredCategories.length === 0 && (
                 <span className="helper-text">Nenhuma categoria disponível para este tipo</span>
               )}
-              {submitted && errors.category_id && (
-                <span className="error-text">{errors.category_id}</span>
+              {showError("category_id") && (
+                <span id="category_id-error" className="error-text">
+                  {errors.category_id}
+                </span>
               )}
             </div>
           </div>
@@ -194,9 +205,13 @@ export function TransactionForm({
                 placeholder="0,00"
                 disabled={isLoading}
                 inputMode="decimal"
-                error={submitted && !!errors.amount}
+                {...errorProps("amount")}
               />
-              {submitted && errors.amount && <span className="error-text">{errors.amount}</span>}
+              {showError("amount") && (
+                <span id="amount-error" className="error-text">
+                  {errors.amount}
+                </span>
+              )}
             </div>
 
             <div className={styles.field}>
@@ -210,10 +225,12 @@ export function TransactionForm({
                 onBlur={e => handleBlur("occurred_on", e.target.value)}
                 disabled={isLoading}
                 max={new Date().toISOString().split("T")[0]}
-                error={submitted && !!errors.occurred_on}
+                {...errorProps("occurred_on")}
               />
-              {submitted && errors.occurred_on && (
-                <span className="error-text">{errors.occurred_on}</span>
+              {showError("occurred_on") && (
+                <span id="occurred_on-error" className="error-text">
+                  {errors.occurred_on}
+                </span>
               )}
             </div>
           </div>
@@ -230,9 +247,13 @@ export function TransactionForm({
               placeholder="Título da transação"
               disabled={isLoading}
               maxLength={100}
-              error={submitted && !!errors.title}
+              {...errorProps("title")}
             />
-            {submitted && errors.title && <span className="error-text">{errors.title}</span>}
+            {showError("title") && (
+              <span id="title-error" className="error-text">
+                {errors.title}
+              </span>
+            )}
           </div>
 
           <div className={`${styles.field} ${styles.fullWidthField}`}>

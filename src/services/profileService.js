@@ -36,6 +36,14 @@ export const profileService = {
     return withSession(async session => {
       return withErrorHandling(
         async () => {
+          // Campo undefined não muda nada. Validado antes da senha: um telefone inválido não pode
+          // deixar a senha trocada e o perfil não. O telefone é o único opcional do cadastro, então
+          // vazio quer dizer "apagar" e grava null; nome vazio é recusado pelo validador.
+          const profileUpdates = {}
+          if (full_name !== undefined) profileUpdates.full_name = validators.nome(full_name)
+          if (birth_date) profileUpdates.birth_date = validators.dataNascimento(birth_date)
+          if (phone !== undefined) profileUpdates.phone = validators.telefone(phone) ?? null
+
           if (password) {
             // Senha curta é recusada aqui, sem ida ao servidor
             validators.senha(password)
@@ -47,11 +55,6 @@ export const profileService = {
               )
             }
           }
-
-          const profileUpdates = {}
-          if (full_name) profileUpdates.full_name = full_name
-          if (birth_date) profileUpdates.birth_date = birth_date
-          if (phone) profileUpdates.phone = phone
 
           if (Object.keys(profileUpdates).length > 0) {
             const { error } = await supabase

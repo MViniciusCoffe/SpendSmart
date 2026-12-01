@@ -27,6 +27,7 @@ export function AuthProvider({ children }) {
   const clearUser = useCallback(() => {
     latestLoad.current += 1
     setUser(null)
+    setLoading(false)
   }, [setUser])
 
   // Junta o usuário do Auth com o perfil. Se o perfil falhar, o usuário entra sem o nome
@@ -41,7 +42,13 @@ export function AuthProvider({ children }) {
       } catch (profileErr) {
         console.warn("Failed to fetch profile:", profileErr.message)
       }
-      if (load === latestLoad.current) setUser(userData)
+      // O loading só cai junto com o usuário. Uma busca vencida não mexe em nenhum dos dois: se ela
+      // baixasse o loading, o withAuth veria loading=false com user=null e mandaria para o /login
+      // antes de a busca mais nova terminar (F5 em rota privada no next dev).
+      if (load === latestLoad.current) {
+        setUser(userData)
+        setLoading(false)
+      }
       return userData
     },
     [setUser]
@@ -54,11 +61,11 @@ export function AuthProvider({ children }) {
         await loadUser(session.user)
       } else {
         setUser(null)
+        setLoading(false)
       }
     } catch (err) {
       console.error("Failed to fetch user:", err)
       setUser(null)
-    } finally {
       setLoading(false)
     }
   }, [loadUser, setUser])
@@ -143,9 +150,10 @@ export function AuthProvider({ children }) {
       setError(null)
       try {
         await profileService.updateProfile(profileData)
-        // Campo vazio não muda nada no banco, então também não apaga o nome do Header
-        if (user && profileData.full_name) {
-          setUser({ ...user, full_name: profileData.full_name })
+        // Sem nome na chamada o banco não muda o nome, então o Header também não. Aparado como o
+        // service grava: com espaço na frente, a inicial do avatar sairia em branco
+        if (user && profileData.full_name !== undefined) {
+          setUser({ ...user, full_name: profileData.full_name.trim() })
         }
       } catch (err) {
         setError(err.message)

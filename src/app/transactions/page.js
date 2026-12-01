@@ -2,7 +2,12 @@
 
 import { useState, useEffect, useCallback } from "react"
 import withAuth from "@/components/withAuth.js"
-import { formatCurrency, formatDate, formatCategoryName } from "@/lib/utils/format"
+import {
+  formatAmountInput,
+  formatCurrency,
+  formatDate,
+  formatCategoryName
+} from "@/lib/utils/format"
 import { PageContainer, PageHeader } from "@/components/layout"
 import {
   Card,
@@ -382,7 +387,7 @@ function TransactionsContent() {
                 id: editingTransaction.id,
                 type: editingTransaction.type,
                 category_id: String(editingTransaction.category_id),
-                amount: String(editingTransaction.amount).replace(".", ","),
+                amount: formatAmountInput(editingTransaction.amount),
                 title: editingTransaction.title,
                 occurred_on: editingTransaction.occurred_on,
                 description: editingTransaction.description || "",

@@ -108,6 +108,37 @@ describe("updateProfile", () => {
     expect(escrita.update).toHaveBeenCalledWith({ full_name: "Joao Silva" })
   })
 
+  it("telefone vazio apaga o telefone (grava null)", async () => {
+    supabase.auth.getSession.mockResolvedValue(comSessao)
+
+    await profileService.updateProfile({ phone: "" })
+
+    expect(escrita.update).toHaveBeenCalledWith({ phone: null })
+  })
+
+  it("grava nome sem espaços nas pontas e telefone só com dígitos", async () => {
+    supabase.auth.getSession.mockResolvedValue(comSessao)
+
+    await profileService.updateProfile({ full_name: "  Joao Silva ", phone: "(84) 99999-0000" })
+
+    expect(escrita.update).toHaveBeenCalledWith({ full_name: "Joao Silva", phone: "84999990000" })
+  })
+
+  it.each([
+    [{ full_name: "" }, "Nome é obrigatório"],
+    [{ full_name: "   " }, "Nome é obrigatório"],
+    [{ phone: "123" }, "Telefone inválido"],
+    [{ birth_date: "2026-02-30" }, "Data de nascimento inválida"]
+  ])("recusa %p antes de trocar a senha e sem tocar no banco", async (campos, mensagem) => {
+    supabase.auth.getSession.mockResolvedValue(comSessao)
+
+    await expect(
+      profileService.updateProfile({ ...campos, password: "novaSenha123" })
+    ).rejects.toThrow(mensagem)
+    expect(supabase.auth.updateUser).not.toHaveBeenCalled()
+    expect(supabase.from).not.toHaveBeenCalled()
+  })
+
   it("não chama nem a senha nem o banco quando nada vem preenchido", async () => {
     supabase.auth.getSession.mockResolvedValue(comSessao)
 

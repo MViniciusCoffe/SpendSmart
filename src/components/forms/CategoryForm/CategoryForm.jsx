@@ -89,6 +89,11 @@ export function CategoryForm({
     onSubmit?.(formData)
   }
 
+  // Campo com erro: borda e aria-invalid pelo `error`, mensagem ligada pelo aria-describedby
+  const showError = name => Boolean(touched[name] && errors[name])
+  const errorProps = name =>
+    showError(name) ? { error: true, "aria-describedby": `${name}-error` } : {}
+
   return (
     <Card variant="default" className={`${styles.root} ${className}`} {...props}>
       <form onSubmit={handleSubmit} noValidate>
@@ -109,8 +114,13 @@ export function CategoryForm({
                 required
                 disabled={isLoading}
                 maxLength={50}
+                {...errorProps("name")}
               />
-              {touched.name && errors.name && <span className="error-text">{errors.name}</span>}
+              {showError("name") && (
+                <span id="name-error" className="error-text">
+                  {errors.name}
+                </span>
+              )}
             </div>
 
             <div className={styles.field}>
@@ -123,8 +133,13 @@ export function CategoryForm({
                 onChange={value => handleChange("type", value)}
                 required
                 disabled={isLoading}
+                {...errorProps("type")}
               />
-              {touched.type && errors.type && <span className="error-text">{errors.type}</span>}
+              {showError("type") && (
+                <span id="type-error" className="error-text">
+                  {errors.type}
+                </span>
+              )}
             </div>
           </div>
 
