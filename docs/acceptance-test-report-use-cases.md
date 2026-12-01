@@ -49,7 +49,7 @@ Legenda: ✅ passou · ⚠️ passou em parte · ❌ falhou · ⏭️ não testa
 | US-001 | 001.01 a 001.04 | ✅        | Perfil gravado no banco; "E-mail já cadastrado"; senha de 5 caracteres barrada sem chamada ao Auth              |
 | US-002 | 002.01, 002.02  | ✅        | Mesma mensagem para senha errada e e-mail inexistente                                                           |
 | US-002 | 002.03, 002.04  | ⏭️        | Confirmação de e-mail desligada no ambiente local; limite de tentativas não provocado. Cobertos por unidade     |
-| US-003 | 003.01          | ❌        | Campos abriam vazios: a tela não lia o perfil (BUG-06 da iteração 1, ainda aberto)                              |
+| US-003 | 003.01          | ❌        | Campos abriam vazios: a tela não lia o perfil (BUG-06 da iteração 1). Corrigido nesta branch: UC-02, Seção 5    |
 | US-003 | 003.02, 003.03  | ✅        | Alteração gravada; senha antiga recusada e nova aceita no login                                                 |
 | US-003 | 003.04          | ⚠️        | O aviso aparece, mas depois de chamar `/auth/v1/user` (erro `same_password`); o critério diz "sem chamar a API" |
 | US-004 | 004.01 a 004.04 | ✅        | Cascata conferida no banco (users, profiles, categories, transactions = 0); RPC sem token → 401                 |
