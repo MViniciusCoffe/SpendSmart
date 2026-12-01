@@ -1030,3 +1030,30 @@ só daquele deploy). O `/health` devolve `commit` = `APP_COMMIT_SHA`, senão `VE
 precisa conferir a fatia nova do tráfego, não só o domínio. Ou se a #103 for corrigida e o
 `/api/status` passar a responder pelo código HTTP: o `/health` continua sendo o alvo, mas os dois
 podem compartilhar a decisão de "fora do ar".
+
+## 32. `jest-environment-jsdom` para a regressão do `AuthContext`, sem Testing Library
+
+**Decisão (2026-11-30).** `jest-environment-jsdom` 30.5.2, na mesma versão do Jest, como dependência
+de desenvolvimento. Só um arquivo o usa, pelo docblock `@jest-environment jsdom`:
+`tests/regression/authcontext-loading-race.test.js`. Os projects do Jest continuam em `node`.
+
+**Por quê.** O teste de aceitação dos use cases (2026-11-29) achou uma corrida no `AuthContext`: ao
+abrir uma rota privada pela URL, uma busca de perfil descartada baixava o `loading` com `user=null`,
+e o `withAuth` mandava para o `/login`. Nenhum nível existente pegava o defeito:
+
+- os testes de `tests/unit/` e `tests/regression/` rodam em `node`, sem DOM para o React montar o
+  provider e rodar os efeitos;
+- o E2E usa o build de produção (§30), onde o Strict Mode não roda os efeitos duas vezes e a ordem
+  das buscas quase nunca expõe a corrida. Um E2E passaria com o defeito no código.
+
+Com o jsdom, o próprio React (`createRoot` e `act`) monta o `AuthProvider` com os services mockados,
+e o teste decide a ordem em que as buscas de perfil terminam. É o defeito exato, sem depender de
+tempo.
+
+**Por que sem a Testing Library.** O teste observa o valor do contexto, não a tela: um componente de
+sonda registra cada `{ loading, user }` publicado. `createRoot` e `act` bastam. A Testing Library,
+com `jest-dom` e `user-event`, é o que o nível 2 do `test-plan.md` §2.1.2 ("Componente") pede, e
+continua adiado (#33): entra quando houver um teste de componente que precise dela.
+
+**Reavaliar quando.** Surgirem testes de componente (aí o jsdom vira o ambiente de um project
+próprio, com a Testing Library), ou outro defeito de contexto/hook que só o React mostre.
