@@ -7,6 +7,23 @@ export function formatCurrency(value) {
   return currencyFormatter.format(Number(value) || 0)
 }
 
+const amountInputFormatter = new Intl.NumberFormat("pt-BR", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+})
+
+/**
+ * Formats a stored amount for an editable field, in the same notation the user
+ * types ("3.500,50", "250,00"). The database returns numeric(12,2) as a number,
+ * so 250 and 89.9 would otherwise show as "250" and "89,9". `parseAmount` reads
+ * the result back. Returns "" when there is no valid amount.
+ */
+export function formatAmountInput(value) {
+  if (value === null || value === undefined || value === "") return ""
+  const number = Number(value)
+  return Number.isFinite(number) ? amountInputFormatter.format(number) : ""
+}
+
 /**
  * Formats a "YYYY-MM-DD" date as dd/mm/aaaa.
  * `new Date("YYYY-MM-DD")` is read as UTC midnight, which shows the previous
