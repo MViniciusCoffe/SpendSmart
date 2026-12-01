@@ -107,6 +107,16 @@ Funcionalidade: US-001 — Criar conta
 | CA-003.03 | Dado uma nova senha válida, quando envio, então a senha é alterada no Supabase Auth      |
 | CA-003.04 | Dado a senha atual repetida, quando envio, então o usuário é avisado sem chamar a API    |
 
+> **CA-003.01 atendido (2026-11-30).** Falhava desde a iteração 1 (BUG-06): a tela não lia o perfil.
+> Agora carrega `profileService.getProfile` e abre com nome, data de nascimento e telefone; a senha
+> nunca vem preenchida. "Salvar" só liga quando algum campo muda e só os campos alterados vão para o
+> `updateProfile`. Telefone apagado grava `null` (é o único campo opcional do cadastro). Teste:
+> `tests/e2e/us-003-perfil.spec.js`.
+>
+> **CA-003.04 em discussão.** O aviso aparece, mas vem do erro `same_password` do Supabase Auth,
+> depois da chamada (#11): o cliente não conhece a senha atual. Falta decidir se o critério muda de
+> texto ou se a tela passa a pedir a senha atual.
+
 ---
 
 ### US-004 — Excluir minha conta
@@ -116,18 +126,20 @@ Funcionalidade: US-001 — Criar conta
 
 **Derivada de:** RF05
 **Tela:** `src/app/settings/page.js`
-**Service:** rota `src/app/api/deleteAccount/route.js`
-**Rota:** `src/app/api/deleteAccount/route.js`
+**Service:** `profileService.deleteAccount` (`src/services/profileService.js`), chamado pelo `AuthContext.deleteAccount`
+**Banco:** RPC `public.delete_own_account()` (`supabase/migrations/20261117144356_create_profile_trigger_and_delete_own_account.sql`)
 
 | ID        | Critério de aceitação                                                                                             |
 | :-------- | :---------------------------------------------------------------------------------------------------------------- |
 | CA-004.01 | Dado uma sessão válida, quando solicito a exclusão, então recebo confirmação de sucesso                           |
 | CA-004.02 | Dado uma sessão válida, quando a exclusão conclui, então perfil, categorias e transações são removidos em cascata |
-| CA-004.03 | Dado ausência de token válido, quando chamo a rota, então a operação é rejeitada e o usuário não é excluído       |
+| CA-004.03 | Dado ausência de token válido, quando chamo a RPC, então a operação é rejeitada e o usuário não é excluído        |
 | CA-004.04 | Dado a exclusão, quando tento acessar rotas privadas, então sou devolvido ao login                                |
 
-> A rota valida o token com o cliente público e só então age com a chave administrativa.
-> Ver `src/app/api/deleteAccount/route.js:19-28`.
+> Desde a #75 não há rota nem chave administrativa: a RPC `delete_own_account()` é `SECURITY DEFINER`
+> e apaga só a linha de `auth.uid()` em `auth.users`; as FKs `ON DELETE CASCADE` levam perfil,
+> categorias e transações. Sem sessão o banco responde `42501` (HTTP 401). Testes: IT-03 e IT-09
+> (`tests/integration/supabase/account.test.js`) e `tests/e2e/us-004-excluir-conta.spec.js`.
 
 ---
 
@@ -137,7 +149,7 @@ Funcionalidade: US-001 — Criar conta
 > minhas finanças.
 
 **Derivada de:** RF16
-**Guarda:** `components/utils/withAuth.js`
+**Guarda:** `src/components/withAuth.js`
 **Banco:** políticas RLS em `supabase/migrations/1790304277000_create_financial_schema.sql` (bloco guardado por `auth.users`)
 
 | ID        | Critério de aceitação                                                                                                          |
@@ -145,12 +157,11 @@ Funcionalidade: US-001 — Criar conta
 | CA-005.01 | Dado um visitante sem sessão, quando acesso uma rota privada, então sou redirecionado ao login                                 |
 | CA-005.02 | Dado o usuário A autenticado, quando tento ler as categorias do usuário B, então o banco não devolve nenhuma linha             |
 | CA-005.03 | Dado o usuário A autenticado, quando tento alterar ou apagar um registro do usuário B, então a operação é rejeitada pelo banco |
-| CA-005.04 | Dado uma requisição à rota `/api/deleteAccount` sem token, então recebo 401 e nada acontece                                    |
+| CA-005.04 | Dado uma chamada à RPC `delete_own_account()` sem sessão, então recebo 401 e nada acontece                                     |
 
-> **CA-005.02 e CA-005.03 nunca foram exercitadas.** O RLS só é criado quando `auth.users`
-> existe, portanto não é aplicado no PostgreSQL local. Ver issue
-> [#20](https://github.com/MViniciusCoffe/SpendSmart/issues/20) e o registro de pendência em
-> [Plano de testes](test-plan.md#6-riscos-e-contingencias).
+> CA-005.02 e CA-005.03 são verificadas contra o Supabase local, onde o RLS existe (IT-01 e IT-02,
+> `tests/integration/supabase/rls.test.js`, #30). No PostgreSQL puro e no pg-mem o RLS não é criado,
+> porque depende de `auth.users`.
 
 ---
 
@@ -315,13 +326,16 @@ Funcionalidade: US-008 — Alterar categoria
 | :-------- | :------------------------------------------------------------------------------------------------------------------------------------ |
 | CA-009.01 | Dado uma categoria sem transações, quando excluo, então a categoria é marcada como deletada e some da listagem                        |
 | CA-009.02 | Dado uma categoria com transações, quando excluo, então a categoria é marcada como deletada e some da listagem (histórico preservado) |
+| CA-009.03 | Dado uma categoria com transações, quando a seleciono para excluir, então a quantidade de usos corresponde aos lançamentos reais      |
 | CA-009.04 | Dado uma categoria deletada, quando listo categorias para nova transação, então ela não aparece no dropdown                           |
 | CA-009.05 | Dado uma transação com categoria deletada, quando visualizo o detalhe, então a categoria aparece com indicador "deletada"             |
-| CA-009.02 | Dado uma categoria deletada sem transações, quando restauro, então a categoria volta a aparecer na listagem                           |
+| CA-009.06 | Dado uma categoria deletada sem transações, quando restauro, então a categoria volta a aparecer na listagem                           |
 
-> CA-009.02, CA-009.03, CA-009.04 e CA-009.05 atendidos: a aba Excluir mostra a quantidade real de
+> CA-009.01 a CA-009.06 atendidos: a aba Excluir mostra a quantidade real de
 > usos e explica o impacto antes de excluir; transações exibem "Nome (deletada)". A aba Excluir
 > também lista as categorias excluídas com a ação "Restaurar" (`categoryService.restoreCategory`).
+> Até 2026-11-30 a restauração aparecia com o ID CA-009.02 na tabela e CA-009.05 no Gherkin, repetindo
+> IDs de outros critérios; passou a ser CA-009.06.
 
 **Cenários formais (Gherkin):**
 
@@ -359,7 +373,7 @@ Funcionalidade: US-009 — Excluir categoria (soft delete)
     Quando visualizo o detalhe da transação
     Então a categoria aparece como "Mercado (deletada)"
 
-  Cenário: CA-009.05 — Restaurar categoria deletada
+  Cenário: CA-009.06 — Restaurar categoria deletada
     Dado que a categoria "Viagem" foi deletada
     E não tem transações vinculadas
     Quando restauro a categoria
@@ -372,9 +386,11 @@ Funcionalidade: US-009 — Excluir categoria (soft delete)
     Então o detalhe exibe "Quantidade de usos: 3"
 ```
 
-> CA-009.02, CA-009.03, CA-009.04 e CA-009.05 atendidos: a aba Excluir mostra a quantidade real de
+> CA-009.01 a CA-009.06 atendidos: a aba Excluir mostra a quantidade real de
 > usos e explica o impacto antes de excluir; transações exibem "Nome (deletada)". A aba Excluir
 > também lista as categorias excluídas com a ação "Restaurar" (`categoryService.restoreCategory`).
+> Até 2026-11-30 a restauração aparecia com o ID CA-009.02 na tabela e CA-009.05 no Gherkin, repetindo
+> IDs de outros critérios; passou a ser CA-009.06.
 
 ---
 

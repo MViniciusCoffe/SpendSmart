@@ -76,14 +76,14 @@ detalhamento por iteração, em [test-plan-iterations.md](test-plan-iterations.m
 
 | Nível                            | Pasta / artefato                        | Comando                             | Situação        |
 | :------------------------------- | :-------------------------------------- | :---------------------------------- | :-------------- |
-| Unidade (services)               | `tests/unit/`                           | `npm test`                          | 237 testes      |
+| Unidade (services)               | `tests/unit/`                           | `npm test`                          | 247 testes      |
 | Mutação                          | `src/services/` (Stryker)               | `npm run test:mutation`             | 97,12%          |
 | Unidade de lógica do front-end   | `tests/unit/` (Jest)                    | `npm test`                          | Planejado       |
 | Componentes (#33)                | a definir                               | a definir                           | Adiado          |
 | Integração do front-end          | `tests/e2e/` (Playwright, rede mockada) | a definir na implementação          | Planejado       |
-| Integração (pg-mem)              | `tests/integration/postgres/`           | `npm run test:integration`          | 24 testes       |
-| Integração (RLS, Supabase local) | `tests/integration/supabase/`           | `npm run test:integration:supabase` | 21 testes       |
-| Regressão                        | `tests/regression/`                     | `npm run test:regression`           | 75 testes       |
+| Integração (pg-mem)              | `tests/integration/postgres/`           | `npm run test:integration`          | 27 testes       |
+| Integração (RLS, Supabase local) | `tests/integration/supabase/`           | `npm run test:integration:supabase` | 36 testes       |
+| Regressão                        | `tests/regression/`                     | `npm run test:regression`           | 94 testes       |
 | Sistema (E2E automatizado)       | `tests/e2e/` (Playwright)               | `npm run test:e2e`                  | P3              |
 | Sistema (instrumental por IA)    | sessão registrada no relatório da P3    | —                                   | P3              |
 | Aceitação (manual)               | `docs/acceptance-test-report-*.md`      | —                                   | Iterações 1 a 3 |
@@ -186,6 +186,12 @@ O nível 2 fica adiado: exige 3 a 4 dependências novas (issue
 [#33](https://github.com/MViniciusCoffe/SpendSmart/issues/33)) e um componente que renderiza prova
 pouco. O component testing do Playwright (`@playwright/experimental-ct-react`) ainda é experimental
 e não resolve sem mocks as peças do Next.js (`next/navigation`, `next/image`).
+
+**Exceção (2026-11-30):** o `AuthContext` tem um teste com React de verdade, em
+`tests/regression/authcontext-loading-race.test.js`, no ambiente `jsdom` só daquele arquivo. A corrida
+do `loading` só aparece com o provider montado e os efeitos rodando, e o E2E usa o build de produção,
+onde ela quase não se reproduz. Entrou só o `jest-environment-jsdom`, sem a Testing Library; o nível 2
+continua adiado. Motivos em `docs/tooling-decisions.md` §32.
 
 Consequências da organização:
 
@@ -305,6 +311,11 @@ suíte soma 18 testes.
 exercita a RPC `health_check()` e o `/auth/v1/health` reais antes do smoke test em produção. A suíte
 soma 19 testes.
 
+**Estado (2026-11-30):** perfil pela tela de configurações (`us-003-perfil.spec.js`, 1 teste,
+CA-003.01 e CA-003.02), regressão do BUG-06 reconfirmado no teste de aceitação de 2026-11-29: a tela
+abre com os dados atuais, "Salvar" só liga quando algo muda, e o telefone apagado grava `null`. A
+suíte soma 20 testes.
+
 **CI (recomendado pela P3):** um job headless no `test.yml` que reaproveita a subida do Supabase do
 job `rls`, faz `next build` e `next start` e roda a suíte E2E.
 
@@ -345,8 +356,10 @@ pelo colega que não desenvolveu a história.
 ### 2.4 Testes de regressão
 
 Todo defeito corrigido ganha um teste em `tests/regression/`, nomeado pela issue (ex.:
-`issue10-21-transactionService.test.js`). Hoje são 78 testes, cobrindo #10/#21, #11, #24, #32, #76, falha de rede nos services, o `/api/status`, a prontidão do `/health`, fuso horário em
-`formatDate` e nome de categoria deletada. Eles rodam só localmente
+`issue10-21-transactionService.test.js`); defeito sem issue leva o nome do assunto. Hoje são 94
+testes, cobrindo #10/#21, #11, #24, #32, #76, falha de rede nos services, o `/api/status`, a prontidão
+do `/health`, fuso horário em `formatDate`, nome de categoria deletada e, desde 2026-11-30, a corrida
+do `loading` no `AuthContext` e o valor no formulário de edição de transação (`250,00`, não `250`). Eles rodam só localmente
 (`npm run test:regression` ou `npm run test:all`) e no job `test` do `test.yml` desde 2026-11-06;
 antes rodavam só localmente.
 
@@ -430,7 +443,7 @@ Cobertura de US por nível. "Un." = unidade, "Int." = integração, "E2E" = sist
 | :----------------------- | :-- | :------------- | :---- | :----- | :-------------------------------------------------------------------------------------------------------------------- |
 | US-001 Criar conta       | x   | IT-08          | ST-01 | x      | Perfil por trigger, sem rollback (#75; #25 coberto no IT-08)                                                          |
 | US-002 Entrar            | x   |                | ST-01 | x      | Mapeamento de erro é 100% cliente                                                                                     |
-| US-003 Perfil            | x   |                |       |        | Senha idêntica sem tratamento (#11)                                                                                   |
+| US-003 Perfil            | x   |                | x     | x      | CA-003.01/02 em `us-003-perfil.spec.js`; CA-003.04 em discussão (aviso vem do Auth, #11)                              |
 | US-004 Excluir conta     | x   | IT-03, IT-09   | x     |        | RPC `delete_own_account()` (#75); E2E em `us-004-excluir-conta.spec.js`                                               |
 | US-005 Privacidade       |     | IT-01, IT-02   | ST-04 |        | IT-01/IT-02 comparam o conjunto exato (#66)                                                                           |
 | US-006 Criar categoria   | x   | IT-05          | ST-03 |        |                                                                                                                       |
@@ -447,13 +460,12 @@ Cobertura de US por nível. "Un." = unidade, "Int." = integração, "E2E" = sist
 
 **Total: 16 User Stories, 10 casos de integração (IT), 2 fluxos E2E obrigatórios e 3 opcionais (ST).**
 
-**Cobertura atual: 387 testes automatizados (241 unidade + 27 pg-mem + 36 Supabase local + 65 regressão
+**Cobertura atual: 424 testes automatizados** (247 unidade, 27 pg-mem, 36 Supabase local, 94
+regressão e 20 E2E: 5 do ST-01, 4 do ST-02, 2 do ST-04, 1 da US-003, 1 da US-004, 6 da auditoria de
+acessibilidade e 1 do `/health`), conferidos em 2026-11-30.
 
-- 18 E2E: 5 do ST-01, 4 do ST-02, 2 do ST-04, 1 da US-004 e 6 da auditoria de acessibilidade),
-  conferidos em 2026-11-17.**
-
-Lacunas conhecidas, em ordem de prioridade: US-003/US-012/US-015 sem
-integração nem E2E.
+Lacunas conhecidas, em ordem de prioridade: US-012/US-015 sem integração nem E2E; US-003 sem
+integração.
 
 ---
 
