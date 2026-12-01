@@ -29,6 +29,8 @@ export const Dropdown = forwardRef(function Dropdown(
       required={required}
       disabled={disabled}
       className={`${styles.select} ${error ? styles.error : ""} ${className}`}
+      // Leitor de tela anuncia o campo como inválido, não só a borda vermelha
+      aria-invalid={error ? true : undefined}
       {...props}
     >
       {placeholder && (

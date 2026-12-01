@@ -43,6 +43,8 @@ export const Input = forwardRef(function Input(
       step={step}
       inputMode={inputMode}
       className={`${styles.input} ${error ? styles.error : ""} ${className}`}
+      // Leitor de tela anuncia o campo como inválido, não só a borda vermelha
+      aria-invalid={error ? true : undefined}
       {...props}
     />
   )
