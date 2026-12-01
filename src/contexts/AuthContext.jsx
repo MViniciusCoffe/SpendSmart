@@ -150,9 +150,10 @@ export function AuthProvider({ children }) {
       setError(null)
       try {
         await profileService.updateProfile(profileData)
-        // Campo vazio não muda nada no banco, então também não apaga o nome do Header
-        if (user && profileData.full_name) {
-          setUser({ ...user, full_name: profileData.full_name })
+        // Sem nome na chamada o banco não muda o nome, então o Header também não. Aparado como o
+        // service grava: com espaço na frente, a inicial do avatar sairia em branco
+        if (user && profileData.full_name !== undefined) {
+          setUser({ ...user, full_name: profileData.full_name.trim() })
         }
       } catch (err) {
         setError(err.message)

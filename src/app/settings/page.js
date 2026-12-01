@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import withAuth from "@/components/withAuth.js"
 import { PageContainer, PageHeader } from "@/components/layout"
@@ -8,7 +8,17 @@ import { Button, Input, Label, Card, Badge } from "@/components/ui"
 import { ConfirmDialog } from "@/components/feedback"
 import { useAuth } from "@/contexts/AuthContext"
 import { useToast } from "@/contexts/ToastContext"
+import { profileService } from "@/services/profileService"
 import styles from "./page.module.css"
+
+const EMPTY_PROFILE = { full_name: "", birth_date: "", phone: "" }
+
+// null do banco vira "" no campo controlado
+const toForm = profile => ({
+  full_name: profile?.full_name ?? "",
+  birth_date: profile?.birth_date ?? "",
+  phone: profile?.phone ?? ""
+})
 
 function SettingsPage() {
   const router = useRouter()
@@ -16,35 +26,68 @@ function SettingsPage() {
   const { logout, deleteAccount, updateProfile } = useAuth()
   const { error: toastError, success: toastSuccess } = useToast()
 
-  const [fullName, setFullName] = useState("")
+  // Valores gravados no banco (CA-003.01) e o que está nos campos. A senha nunca é preenchida
+  const [saved, setSaved] = useState(EMPTY_PROFILE)
+  const [form, setForm] = useState(EMPTY_PROFILE)
   const [password, setPassword] = useState("")
-  const [birthDate, setBirthDate] = useState("")
-  const [phone, setPhone] = useState("")
+  const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 
-  const isSaveDisabled = !fullName && !password && !birthDate && !phone
+  const loadProfile = useCallback(async () => {
+    try {
+      const profile = toForm(await profileService.getProfile())
+      setSaved(profile)
+      setForm(profile)
+      setLoadError(false)
+    } catch (err) {
+      console.error("[Fetch Profile Error]", err)
+      setLoadError(true)
+      toastError(err.message)
+    } finally {
+      setIsLoading(false)
+    }
+  }, [toastError])
+
+  useEffect(() => {
+    const timer = setTimeout(() => void loadProfile(), 0)
+    return () => clearTimeout(timer)
+  }, [loadProfile])
+
+  // Só os campos alterados vão para o service: undefined lá quer dizer "não mexer"
+  const changes = Object.fromEntries(
+    Object.keys(EMPTY_PROFILE)
+      .filter(field => form[field] !== saved[field])
+      .map(field => [field, form[field]])
+  )
+  const hasChanges = Object.keys(changes).length > 0 || password !== ""
+  const isSaveDisabled = isLoading || loadError || isSaving || !hasChanges
+
+  const setField = field => e => setForm(prev => ({ ...prev, [field]: e.target.value }))
 
   const handleEdit = async e => {
     e.preventDefault()
 
+    // Obrigatória no cadastro; o service ignora data vazia, então apagar aqui não teria efeito
+    if (saved.birth_date && !form.birth_date) {
+      toastError("Data de nascimento é obrigatória")
+      return
+    }
+
+    setIsSaving(true)
     try {
-      await updateProfile({
-        full_name: fullName,
-        password: password,
-        birth_date: birthDate,
-        phone: phone
-      })
-
+      await updateProfile({ ...changes, ...(password ? { password } : {}) })
       toastSuccess("Alterações salvas com sucesso!")
-
-      // Clear the fields so the user knows the changes were saved
-      setFullName("")
       setPassword("")
-      setBirthDate("")
-      setPhone("")
+      // Relê do banco: os campos passam a mostrar o que ficou gravado (nome sem espaços nas
+      // pontas, telefone só com dígitos) e o botão volta a ficar desativado
+      await loadProfile()
     } catch (error) {
       toastError(error.message)
+    } finally {
+      setIsSaving(false)
     }
   }
 
@@ -81,9 +124,11 @@ function SettingsPage() {
                   id="full_name"
                   name="full_name"
                   type="text"
-                  value={fullName}
-                  onChange={e => setFullName(e.target.value)}
-                  placeholder="Seu nome completo"
+                  value={form.full_name}
+                  onChange={setField("full_name")}
+                  placeholder={isLoading ? "Carregando..." : "Seu nome completo"}
+                  disabled={isLoading || loadError}
+                  autoComplete="name"
                 />
               </div>
 
@@ -97,8 +142,9 @@ function SettingsPage() {
                   onChange={e => setPassword(e.target.value)}
                   placeholder="Sua nova senha"
                   autoComplete="new-password"
+                  aria-describedby="password-hint"
                 />
-                <p className={styles.help_text}>
+                <p id="password-hint" className={styles.help_text}>
                   Deixe em branco para manter a senha atual. A nova precisa ter no mínimo 6
                   caracteres e ser diferente da atual.
                 </p>
@@ -110,8 +156,10 @@ function SettingsPage() {
                   id="birth_date"
                   name="birth_date"
                   type="date"
-                  value={birthDate}
-                  onChange={e => setBirthDate(e.target.value)}
+                  value={form.birth_date}
+                  onChange={setField("birth_date")}
+                  disabled={isLoading || loadError}
+                  autoComplete="bday"
                 />
               </div>
 
@@ -121,17 +169,40 @@ function SettingsPage() {
                   id="phone"
                   name="phone"
                   type="tel"
-                  value={phone}
-                  onChange={e => setPhone(e.target.value)}
-                  placeholder="Seu telefone"
+                  value={form.phone}
+                  onChange={setField("phone")}
+                  placeholder={isLoading ? "Carregando..." : "Seu telefone"}
                   maxLength={20}
+                  disabled={isLoading || loadError}
+                  autoComplete="tel"
+                  aria-describedby="phone-hint"
                 />
+                <p id="phone-hint" className={styles.help_text}>
+                  Opcional. Apague o número e salve para removê-lo.
+                </p>
               </div>
 
               <div className={styles.button_group}>
-                <Button type="submit" variant="primary" disabled={isSaveDisabled}>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  disabled={isSaveDisabled}
+                  loading={isSaving}
+                >
                   Salvar Alterações
                 </Button>
+                {hasChanges && !isSaving && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => {
+                      setForm(saved)
+                      setPassword("")
+                    }}
+                  >
+                    Descartar alterações
+                  </Button>
+                )}
               </div>
 
               <div className={styles.divider} />
