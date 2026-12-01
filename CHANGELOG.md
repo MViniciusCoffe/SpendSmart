@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.5.2](https://github.com/MViniciusCoffe/SpendSmart/compare/v0.5.1...v0.5.2) (2026-12-01)
+
+
+### Correções
+
+* carrega o perfil em Configurações e salva só os campos alterados ([61a976d](https://github.com/MViniciusCoffe/SpendSmart/commit/61a976d28541a3276c9e56e757b2aa96c23c505f))
+* corrige os defeitos da revisão dos use cases ([7e3a3f9](https://github.com/MViniciusCoffe/SpendSmart/commit/7e3a3f995ec82a6afb9496024da1e7e5f407be67))
+* liga as mensagens de erro aos campos dos formulários de categoria e transação ([5b32551](https://github.com/MViniciusCoffe/SpendSmart/commit/5b32551130451bc6261941613fe92fa355dc445e))
+* mantém o loading do AuthContext até a busca de perfil mais recente terminar ([60a65b4](https://github.com/MViniciusCoffe/SpendSmart/commit/60a65b4207701f0dcf47505e103d4d5e73256e01))
+* mostra o valor com duas casas na edição de transação ([91c4daf](https://github.com/MViniciusCoffe/SpendSmart/commit/91c4daff0438eaf1063505536d189033e43e5283))
+
+
+### Documentação
+
+* indica no relatório que o BUG-06 foi corrigido no UC-02 ([63521b6](https://github.com/MViniciusCoffe/SpendSmart/commit/63521b6c3a3752d0cb69bd3bdd01743a092b813c))
+* registra a revisão dos use cases e alinha as user stories ao código ([550444e](https://github.com/MViniciusCoffe/SpendSmart/commit/550444ee1ba3caaf4ade26188a058fe181ad8920))
+
 ## [0.5.1](https://github.com/MViniciusCoffe/SpendSmart/compare/v0.5.0...v0.5.1) (2026-11-21)
 
 
