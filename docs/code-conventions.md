@@ -168,3 +168,63 @@ Resumo; os detalhes estão em [database-schema.md](database-schema.md) e o fluxo
 e `select("*")` ou `.select()` vazio em `src/services/`. Roda no `lint.yml`, mas não nos hooks: rodar
 antes de commitar, junto com `npm test`, `npm run test:integration`, `npm run lint:eslint:check` e
 `npm run lint:prettier:check`.
+
+## Commits
+
+Conventional Commits com a descrição em português. O `commit-msg` do Husky roda o commitlint com
+`@commitlint/config-conventional` e recusa a mensagem que quebrar uma das regras abaixo.
+
+**Tipos aceitos** (o tipo fica em inglês, a descrição em português):
+
+| Tipo       | Quando usar                                                            |
+| :--------- | :--------------------------------------------------------------------- |
+| `feat`     | Funcionalidade nova para o usuário                                     |
+| `fix`      | Correção de defeito                                                    |
+| `refactor` | Mudança de código sem mudar comportamento                              |
+| `perf`     | Melhoria de desempenho                                                 |
+| `style`    | Formatação, sem mudar a lógica (não é CSS: CSS de tela é `feat`/`fix`) |
+| `test`     | Testes novos ou corrigidos                                             |
+| `docs`     | Só documentação                                                        |
+| `build`    | Dependências e build (`package.json`, Dependabot)                      |
+| `ci`       | Workflows do GitHub Actions                                            |
+| `chore`    | Manutenção que não entra nos outros (configs, release)                 |
+| `revert`   | Desfaz um commit anterior                                              |
+
+Um escopo opcional vai entre parênteses: `fix(settings): ...`.
+
+**Limites do commitlint:**
+
+- Primeira linha (`tipo: descrição`) com **até 100 caracteres**, descrição em minúscula e sem ponto
+  final.
+- **Cada linha** do corpo e do rodapé com até 100 caracteres. Não existe limite para o corpo inteiro:
+  um parágrafo longo só precisa ser quebrado em várias linhas.
+- Uma linha em branco entre a primeira linha e o corpo.
+
+O "50 caracteres" que aparece em guias de Git é uma recomendação de leitura (`git log --oneline`),
+não uma regra deste repositório. Ainda assim, descrição curta é melhor.
+
+**O que escrever:**
+
+- A primeira linha diz o efeito: `fix: mostra o valor com duas casas na edição de transação`.
+- O corpo explica o _porquê_, não o _o que_ (o diff já mostra o que mudou).
+- Nenhum commit afirma que algo funciona sem dizer como foi verificado.
+- Issue no fim da primeira linha ou no rodapé: `(#91)` ou `Closes #91`.
+- Não misturar migração de banco, refatoração visual e infra no mesmo commit.
+
+**Como escrever o corpo sem passar do limite.** `git commit -m "..."` põe cada `-m` num parágrafo de
+uma linha só, então um corpo longo passa de 100 caracteres e é recusado. Duas saídas:
+
+- `npm run commit` (commitizen): pergunta tipo, escopo, descrição e corpo, e quebra as linhas sozinho.
+- `git commit` sem `-m`: abre o editor, onde o corpo é escrito já quebrado.
+
+Exemplo:
+
+```text
+fix: mantém o loading do AuthContext até a busca de perfil mais recente terminar
+
+No next dev, F5 numa rota privada levava ao /dashboard: uma busca descartada baixava
+o loading com user=null e o withAuth mandava para o /login.
+
+Verificado com o teste de regressão em jsdom, que falha com o código antigo, e com 5
+recargas de cada rota privada no navegador.
+```

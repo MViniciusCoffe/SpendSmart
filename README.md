@@ -315,12 +315,15 @@ Resolvidos pela frente de front-end: #6, #7, #13, #22, #23, #32, #43.
 
 ## Commits
 
-Conventional Commits, em português:
+Conventional Commits, com a descrição em português e validados pelo commitlint no `commit-msg`:
 
 ```text
-docs:    feat:    fix:    refactor:    test:    chore:
+feat:  fix:  refactor:  perf:  style:  test:  docs:  build:  ci:  chore:  revert:
 ```
 
-Regra dura: **não misturar migração de banco, refactor visual e infra no mesmo commit.** O corpo
-do commit explica o _porquê_, não o _o que_. Nenhum commit deve afirmar que algo funciona sem dizer
-como foi verificado.
+- Primeira linha e **cada linha** do corpo com até 100 caracteres; corpo longo é quebrado em várias
+  linhas. `npm run commit` (commitizen) já quebra sozinho.
+- O corpo explica o _porquê_, não o _o que_, e diz como a mudança foi verificada.
+- **Regra dura:** não misturar migração de banco, refatoração visual e infra no mesmo commit.
+
+Tipos, limites e exemplo: [docs/code-conventions.md](docs/code-conventions.md#commits).
