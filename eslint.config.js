@@ -1,7 +1,16 @@
 const next = require("eslint-config-next")
 
 module.exports = [
-  { ignores: [".next/**", "coverage/**", "node_modules/**", "next-env.d.ts"] },
+  {
+    ignores: [
+      ".next/**",
+      "coverage/**",
+      "node_modules/**",
+      "next-env.d.ts",
+      "playwright-report/**",
+      "test-results/**"
+    ]
+  },
   ...next,
   {
     // Override parser for JSX files to use @babel/eslint-parser with requireConfigFile: false
