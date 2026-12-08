@@ -80,7 +80,7 @@
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/jest-runner": "^10.1.1",
     "babel-jest": "^30.5.2",
-    "commitizen": "^4.3.2",
+    "commitizen": "^5.0.2",
     "cz-conventional-changelog": "^5.0.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.0",
