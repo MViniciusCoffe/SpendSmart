@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/MViniciusCoffe/SpendSmart/compare/v0.5.4...v0.6.0) (2026-12-08)
+
+
+### Funcionalidades
+
+* limita o /api/status a 60 requisições por minuto por IP ([652608f](https://github.com/MViniciusCoffe/SpendSmart/commit/652608f505fd2c5b2200a10eeec6ba04932f86e6))
+
 ## [0.5.4](https://github.com/MViniciusCoffe/SpendSmart/compare/v0.5.3...v0.5.4) (2026-12-08)
 
 
