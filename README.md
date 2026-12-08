@@ -290,6 +290,7 @@ Os detalhamentos estão em [docs/devops/](docs/devops/):
 | `npm run test:e2e:headed`  | `playwright test --headed`                      | Abre o Chromium e mostra o teste rodando ao vivo            |
 | `npm run demo`             | `node scripts/demo.js`                          | Use cases US-001 a US-016 no navegador; `--ajuda` explica   |
 | `npm run demo:relatorio`   | `playwright show-report playwright-report/demo` | Relatório da última demonstração, critério por critério     |
+| `npm run test:load`        | `node scripts/load.js`                          | Carga e estresse das checagens de saúde (k6 no Docker)      |
 | `npm run test:all`         | unit + pg-mem + regressão + RLS                 | Todos os testes                                             |
 | `npm run build`            | `next build`                                    | Build de produção (o mesmo que a Vercel roda)               |
 | `npm run test:mutation`    | `stryker run`                                   | Testes de mutação em `services/`                            |

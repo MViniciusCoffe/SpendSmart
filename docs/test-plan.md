@@ -55,16 +55,19 @@ detalhamento por iteração, em [test-plan-iterations.md](test-plan-iterations.m
   a stack local do Supabase.
 - **(P3)** Usabilidade e acessibilidade das telas: `/login`, `/register`, `/dashboard`,
   `/transactions`, `/categories` e `/settings`.
+- Carga e estresse das checagens de saúde (`/api/health` e `/health`), no build de produção local
+  com o k6 — ver §3.2.
 
 ### 1.2 Fora do escopo
 
 - Validação visual pixel a pixel e design responsivo: os testes tratam comportamento observável e
   critérios verificáveis (WCAG, heurísticas), não aparência.
-- Desempenho, carga e estresse, e testes de segurança da informação (varredura, pentest, headers).
-  A P3 deixa esses testes para uma tarefa posterior da disciplina. Até lá, as falhas de segurança já
-  conhecidas seguem registradas em issue (#50, #51, #54, #67). Os headers de segurança (CSP com
-  nonce, `nosniff`, `frame-ancestors`, `Referrer-Policy`, `Permissions-Policy`) são verificados pelo
-  teste de regressão da #24.
+- Desempenho das telas no navegador, carga contra a Vercel (Preview ou Produção) e testes de
+  segurança da informação (varredura, pentest). A carga das checagens de saúde no local está em
+  §3.2; contra a Vercel ela gastaria a cota do plano e pareceria um ataque à própria conta. As
+  falhas de segurança já conhecidas seguem registradas em issue (#50, #51, #54, #67). Os headers de
+  segurança (CSP com nonce, `nosniff`, `frame-ancestors`, `Referrer-Policy`, `Permissions-Policy`)
+  são verificados pelo teste de regressão da #24.
 - Compatibilidade entre navegadores: o E2E roda no Chromium do Playwright (ver §2.3.1).
 - Infraestrutura externa do Supabase que não esteja sob controle da equipe.
 - Serviços de terceiros não simulados.
@@ -461,6 +464,80 @@ ganha linha na tabela acima.
 | Acessibilidade                        | WCAG 2.2, A e AA            | Ferramenta de auditoria + teclado + IA                       | Linha de base registrada; ≥ 2 correções com Antes × Depois |
 | Capacidade de Interação (usabilidade) | ISO/IEC 25010:2023, Nielsen | Avaliação heurística assistida por IA e revisada pela equipe | Problemas classificados por heurística e severidade        |
 
+### 3.2 Teste de carga (k6)
+
+**Pergunta que o teste responde:** quantas requisições por segundo as checagens de saúde aguentam
+antes de degradar, e se o desempenho piorou entre uma versão e outra (os thresholds reprovam a
+execução). O `/health` é o alvo do smoke test do deploy, então é a rota que precisa responder rápido
+sob pressão.
+
+**Ferramenta:** [k6](https://grafana.com/docs/k6/latest/) 2.4.0, pela imagem oficial
+`grafana/k6:2.4.0` no Docker (sem dependência npm, versão fixa). O script fica em
+`tests/load/health.js` e o `scripts/load.js` cuida do resto: confere o Supabase local, faz o build,
+sobe o `next start` na porta 3100, roda o k6 e derruba o servidor.
+
+```bash
+npm run test:load                         # smoke: 2 req/s por rota durante 30 s
+npm run test:load -- --perfil carga       # sobe até 20 req/s por rota, mantém 2 min, desce
+npm run test:load -- --perfil estresse    # rampa até 300 req/s por rota: passa do limite medido
+npm run test:load -- --painel             # painel ao vivo do k6 em localhost:5665
+npm run test:load -- --sem-build          # reaproveita o build anterior (.next)
+TAXA=150 npm run test:load -- --perfil carga   # troca a taxa do patamar, para explorar
+LIMITE_P95=1 npm run test:load            # limite impossível: mostra o gate reprovando (código 99)
+```
+
+O relatório HTML de cada perfil fica em `test-results/load/<perfil>.html`.
+
+**Como o teste é montado:**
+
+- **Duas rotas**, para separar onde está o custo: `/api/health` (vida, sem I/O, mede só o Next.js) e
+  `/health` (prontidão, consulta o banco e o Auth a cada chamada).
+- **Taxa de chegada (modelo aberto):** os executores `constant-arrival-rate` e
+  `ramping-arrival-rate` mantêm as requisições por segundo mesmo quando o app fica lento. No modelo
+  fechado (`constant-vus`), cada usuário virtual espera a resposta anterior, a taxa cai justamente
+  quando o app sofre (_coordinated omission_) e o teste esconde a lentidão.
+- **Perfis na ordem da documentação do k6:** smoke primeiro (o script funciona e qual é a linha de
+  base), depois carga (uso esperado) e estresse (acima do esperado). Spike, soak e breakpoint ficam de
+  fora: o estresse em rampa já mostra o ponto de quebra.
+- **Thresholds** (código de saída 99 quando estouram):
+
+| Métrica                                 | Limite                    | Por quê                                                         |
+| :-------------------------------------- | :------------------------ | :-------------------------------------------------------------- |
+| `http_req_failed`                       | `rate<0.01`               | Menos de 1% de status de erro ou falha de rede                  |
+| `checks`                                | `rate>0.99`               | Status 200 e corpo certo (`status: "ok"`, banco e Auth `"ok"`)  |
+| `http_req_duration{scenario:vida}`      | `p(95)<100`               | Sem I/O, só o Next.js                                           |
+| `http_req_duration{scenario:prontidao}` | `p(95)<300`, `p(99)<1000` | Uma ida ao banco e outra ao Auth; `LIMITE_P95` troca o p95      |
+| `dropped_iterations`                    | `count==0`                | Se o k6 não iniciou uma requisição no horário, a taxa não valeu |
+
+Os limites foram fixados depois do smoke, com folga sobre a linha de base, e não chutados antes.
+
+**Resultados (08/12/2026, AMD Ryzen 7 4800H, 16 threads, 14 GB, Supabase CLI 2.121 local):**
+
+| Perfil e taxa por rota                 | Requisições | Falhas | p95 vida | p95 prontidão | p99 prontidão | Resultado           |
+| :------------------------------------- | ----------: | -----: | -------: | ------------: | ------------: | :------------------ |
+| smoke, 2 req/s                         |         121 |     0% |  9,33 ms |      20,03 ms |      75,22 ms | Passou              |
+| carga, até 20 req/s                    |       5.698 |     0% |  4,81 ms |      10,82 ms |      13,31 ms | Passou              |
+| exploração, 100 req/s                  |      31.498 |     0% |  4,05 ms |       8,93 ms |      11,23 ms | Passou              |
+| exploração, 200 req/s                  |      62.998 |     0% |  5,68 ms |      15,00 ms |      58,61 ms | Passou              |
+| exploração, 300 req/s                  |      77.115 | 11,43% |   1,31 s |        4,65 s |       59,99 s | Reprovou            |
+| exploração, 600 req/s                  |     126.579 | 23,04% |   1,42 s |        7,78 s |       59,99 s | Reprovou            |
+| estresse, rampa até 300 req/s em 2 min |      54.667 |  8,11% |   892 ms |        2,70 s |       45,24 s | Reprovou (esperado) |
+
+**Leitura:** até 200 req/s por rota (400 req/s no total, somando as duas) as duas rotas respondem
+em milissegundos, sem falha. Entre 200 e 300 req/s a prontidão colapsa: a mediana continua baixa,
+mas a cauda vai a dezenas de segundos e 11% de todas as requisições falham (503 ou o timeout de 60 s
+do k6). A 600 req/s a diferença entre as rotas fica clara: a prontidão responde 200 em só 23% das
+chamadas, enquanto a vida, que não faz I/O, ainda responde em 96%. O gargalo é a ida ao Supabase
+local a cada `/health`, não o Next.js.
+
+**Limites da medição:**
+
+- Os números são desta máquina, com o Supabase local no mesmo computador do app e do k6. Não valem
+  para produção, onde o app roda como função serverless da Vercel (região `gru1`, com _cold start_ e
+  várias instâncias) e o banco está em outro serviço (`sa-east-1`).
+- O teste não roda contra a Vercel nem no CI: o runner do GitHub tem desempenho variável e os
+  limites precisariam de outra calibração.
+
 ---
 
 ## 4. Matriz de casos de teste
@@ -580,6 +657,7 @@ inexistente (#13).
 | Cobertura                   | Jest `--coverage`, formato `lcov`                        | Relatório consumido pelo SonarQube — ver [sonarqube.md](sonarqube.md)                                 |
 | Testes de integração        | Jest + pg-mem e Supabase CLI local                       | IT-01 a IT-10                                                                                         |
 | Testes de sistema (E2E)     | Playwright                                               | ST-01 a ST-05 e integração do front-end com rede interceptada (§2.1.2)                                |
+| Teste de carga              | k6 2.4.0 (Docker `grafana/k6:2.4.0`)                     | `npm run test:load`: carga e estresse de `/api/health` e `/health` no local (§3.2)                    |
 | Teste instrumental por IA   | Claude Code + MCP de navegador e/ou Google Antigravity   | Sessão exploratória a partir de um cenário Gherkin                                                    |
 | Auditoria de acessibilidade | Lighthouse, axe-core, WAVE ou Pa11y                      | Linha de base e Antes × Depois (WCAG 2.2 A/AA)                                                        |
 | Gestão de casos             | GitHub Issues                                            | Rastreabilidade US / CT / RF                                                                          |
