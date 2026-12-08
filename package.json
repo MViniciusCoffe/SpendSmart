@@ -30,6 +30,7 @@
     "test:all": "jest tests/unit tests/integration/postgres tests/regression tests/integration/supabase --runInBand",
     "test:regression": "jest tests/regression",
     "test:mutation": "stryker run",
+    "test:load": "node scripts/load.js",
     "check:agents": "node scripts/check-agents.js",
     "lint:prettier:check": "prettier --check .",
     "lint:prettier:write": "prettier --write .",
