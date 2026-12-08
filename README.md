@@ -165,8 +165,9 @@ As demais convenções de código, com o motivo de cada uma, estão em
 | :-------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
 | [#91](https://github.com/MViniciusCoffe/SpendSmart/issues/91)   | Cliente Supabase aceita sessão vinda da URL (`detectSessionInUrl` ligado sem uso): um link pode logar o navegador em outra conta               |
 | [#103](https://github.com/MViniciusCoffe/SpendSmart/issues/103) | `/api/status` responde 200 com o banco ou o Auth fora do ar, e a CDN guarda a resposta por 30 s; monitoramento por código HTTP usa o `/health` |
+| [#128](https://github.com/MViniciusCoffe/SpendSmart/issues/128) | A página `/status` fica presa no erro depois de uma falha passageira do `/api/status` (429, 500, rede); só recarregar resolve                  |
 
-A [#91](https://github.com/MViniciusCoffe/SpendSmart/issues/91) foi encontrada por leitura de código em 2026-11-15; a [#103](https://github.com/MViniciusCoffe/SpendSmart/issues/103), ao planejar o smoke test pós-deploy, em 2026-11-18.
+A [#91](https://github.com/MViniciusCoffe/SpendSmart/issues/91) foi encontrada por leitura de código em 2026-11-15; a [#103](https://github.com/MViniciusCoffe/SpendSmart/issues/103), ao planejar o smoke test pós-deploy, em 2026-11-18; a [#128](https://github.com/MViniciusCoffe/SpendSmart/issues/128), ao testar o limite de requisições do `/api/status` no navegador, em 2026-12-08.
 
 Corrigidos e fechados (histórico em [`CHANGELOG.md`](CHANGELOG.md)):
 
