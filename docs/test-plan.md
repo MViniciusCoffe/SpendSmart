@@ -57,6 +57,8 @@ detalhamento por iteração, em [test-plan-iterations.md](test-plan-iterations.m
   `/transactions`, `/categories` e `/settings`.
 - Carga e estresse das checagens de saúde (`/api/health` e `/health`), no build de produção local
   com o k6 — ver §3.2.
+- O limite de requisições do `/api/status` (60 por minuto por IP), em teste de unidade e com o k6 —
+  ver §3.3.
 
 ### 1.2 Fora do escopo
 
@@ -79,7 +81,7 @@ detalhamento por iteração, em [test-plan-iterations.md](test-plan-iterations.m
 
 | Nível                            | Pasta / artefato                        | Comando                             | Situação        |
 | :------------------------------- | :-------------------------------------- | :---------------------------------- | :-------------- |
-| Unidade (services)               | `tests/unit/`                           | `npm test`                          | 247 testes      |
+| Unidade (services)               | `tests/unit/`                           | `npm test`                          | 260 testes      |
 | Mutação                          | `src/services/` (Stryker)               | `npm run test:mutation`             | 97,12%          |
 | Unidade de lógica do front-end   | `tests/unit/` (Jest)                    | `npm test`                          | Planejado       |
 | Componentes (#33)                | a definir                               | a definir                           | Adiado          |
@@ -538,6 +540,48 @@ local a cada `/health`, não o Next.js.
 - O teste não roda contra a Vercel nem no CI: o runner do GitHub tem desempenho variável e os
   limites precisariam de outra calibração.
 
+### 3.3 Limite de requisições do `/api/status`
+
+**Pergunta que o teste responde:** um IP só consegue fazer o app martelar o Supabase pelo
+`/api/status`? A rota é pública e cada chamada dispara quatro checagens (banco, Auth, `/api/health`
+e a vercel.com). O cache do CDN não segura quem varia a query string. Regra e motivos:
+[code-conventions.md](code-conventions.md#rotas-de-api-srcappapi-e-health).
+
+**Comportamento esperado:** até 60 requisições por minuto do mesmo IP, `200`; a partir da 61ª,
+`429` com `Retry-After` (segundos até liberar) e `Cache-Control: no-store`, sem executar nenhuma
+checagem. Outro IP continua sendo atendido.
+
+**Como é verificado:**
+
+| Nível   | Onde                                                    | O que confere                                                                                                                         |
+| :------ | :------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------ |
+| Unidade | `tests/unit/lib/rateLimit.test.js` (relógio controlado) | Limite, `Retry-After`, janela deslizante (sem o dobro na virada do minuto), recusada não ocupa lugar, memória limitada, leitura do IP |
+| Unidade | o mesmo arquivo, chamando o `GET` da rota               | 61ª chamada com `429`, `Retry-After` e `no-store`; nenhuma checagem executada; outro IP atendido                                      |
+| Carga   | `tests/load/status-rate-limit.js` (k6)                  | No build local, ao vivo: a curva de `200` para e a de `429` começa                                                                    |
+
+```bash
+npm run test:load -- --perfil limite            # 1 min, 2 req/s de um IP fixo e 2 req/s de IPs variados
+npm run test:load -- --perfil limite --painel   # o mesmo, com o painel ao vivo
+```
+
+O cenário `um_ip` manda tudo com o mesmo `x-forwarded-for`; o `muitos_ips`, um IP diferente por
+requisição. Thresholds: no máximo 60 aceitas do IP fixo, pelo menos 50 barradas, todas as checagens
+passando (inclusive `Retry-After` e `no-store` em cada `429`) e nenhuma falha de verdade (`429` conta
+como resposta esperada; erro é `5xx` ou falha de rede).
+
+**Resultado (08/12/2026, build local):** IP fixo com 60 aceitas e 61 barradas; os 121 pedidos de
+IPs variados com `200`; 100% das 363 checagens; código de saída 0.
+
+**Limites:**
+
+- O contador fica na memória de cada instância. Na Vercel, com várias instâncias, cada uma conta
+  separado, e o contador zera quando a instância reinicia. A proteção global seria um armazenamento
+  compartilhado ou o firewall da Vercel.
+- No local, o `next start` aceita o `x-forwarded-for` como o cliente mandou: é isso que deixa o k6
+  simular IPs. Na Vercel o header é sobrescrito com o IP real e não dá para falsificar.
+- O perfil `limite` precisa de um servidor recém-iniciado (o `npm run test:load` sobe um novo a cada
+  execução): o contador de uma execução anterior deixaria o IP fixo já barrado.
+
 ---
 
 ## 4. Matriz de casos de teste
@@ -567,9 +611,9 @@ Cobertura de US por nível. "Un." = unidade, "Int." = integração, "E2E" = sist
 
 **Total: 16 User Stories, 10 casos de integração (IT), 2 fluxos E2E obrigatórios e 3 opcionais (ST).**
 
-**Cobertura atual: 424 testes automatizados** (247 unidade, 27 pg-mem, 36 Supabase local, 94
+**Cobertura atual: 437 testes automatizados** (260 unidade, 27 pg-mem, 36 Supabase local, 94
 regressão e 20 E2E: 5 do ST-01, 4 do ST-02, 2 do ST-04, 1 da US-003, 1 da US-004, 6 da auditoria de
-acessibilidade e 1 do `/health`), conferidos em 2026-11-30.
+acessibilidade e 1 do `/health`), conferidos em 2026-12-08.
 
 Lacunas conhecidas, em ordem de prioridade: US-012/US-015 sem integração nem E2E; US-003 sem
 integração.
@@ -657,7 +701,7 @@ inexistente (#13).
 | Cobertura                   | Jest `--coverage`, formato `lcov`                        | Relatório consumido pelo SonarQube — ver [sonarqube.md](sonarqube.md)                                 |
 | Testes de integração        | Jest + pg-mem e Supabase CLI local                       | IT-01 a IT-10                                                                                         |
 | Testes de sistema (E2E)     | Playwright                                               | ST-01 a ST-05 e integração do front-end com rede interceptada (§2.1.2)                                |
-| Teste de carga              | k6 2.4.0 (Docker `grafana/k6:2.4.0`)                     | `npm run test:load`: carga e estresse de `/api/health` e `/health` no local (§3.2)                    |
+| Teste de carga              | k6 2.4.0 (Docker `grafana/k6:2.4.0`)                     | `npm run test:load`: carga das checagens (§3.2) e limite do `/api/status` (§3.3)                      |
 | Teste instrumental por IA   | Claude Code + MCP de navegador e/ou Google Antigravity   | Sessão exploratória a partir de um cenário Gherkin                                                    |
 | Auditoria de acessibilidade | Lighthouse, axe-core, WAVE ou Pa11y                      | Linha de base e Antes × Depois (WCAG 2.2 A/AA)                                                        |
 | Gestão de casos             | GitHub Issues                                            | Rastreabilidade US / CT / RF                                                                          |

@@ -148,6 +148,18 @@ ar), `/api/status` (página de status) e `/health` (prontidão, em `src/app/heal
 - **As checagens de banco e Auth ficam em `src/lib/health/checks.js`**, usadas pelo `/api/status` e
   pelo `/health`, para as duas rotas não divergirem. O `/api/status` responde `200` mesmo com o banco
   fora (#103); monitoramento por código HTTP usa o `/health`.
+- **`/api/status` tem limite de 60 requisições por minuto por IP** (`src/lib/security/rateLimit.js`,
+  janela deslizante em memória). Cada chamada dispara quatro checagens (banco, Auth, `/api/health` e
+  a vercel.com), e variar a query string (`?x=1`, `?x=2`...) escapa do cache do CDN; sem limite, um
+  IP só faria o app martelar o Supabase. Acima do limite a rota responde `429` com `Retry-After` e
+  `Cache-Control: no-store` (o CDN não guarda o 429), antes de qualquer checagem. O limite cabe a
+  página `/status`, que busca a rota a cada 30 s: 2 por minuto por aba, cerca de 30 abas atrás do
+  mesmo IP. O IP vem do `x-forwarded-for`, que a Vercel sobrescreve com o IP real do cliente.
+  Limites conhecidos: o contador é por instância e zera quando ela reinicia (a documentação do
+  Next.js avisa), então na Vercel o limite não é global; a proteção global seria um armazenamento
+  compartilhado ou o firewall da Vercel. O `/health` fica sem limite de propósito: é o alvo do smoke
+  test do deploy. Os headers `RateLimit`/`RateLimit-Policy` ficaram de fora: ainda são rascunho da
+  IETF, e numa resposta `200` guardada pelo CDN o "quanto resta" sairia errado para os outros.
 
 ## Banco
 
