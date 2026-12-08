@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.3](https://github.com/MViniciusCoffe/SpendSmart/compare/v0.5.2...v0.5.3) (2026-12-08)
+
+
+### Correções
+
+* escapa todos os caracteres especiais nas regex dos testes de aceitação ([1793e46](https://github.com/MViniciusCoffe/SpendSmart/commit/1793e46aa7a67a0addeb5d4869efbc3a219c1a18))
+
+
+### Documentação
+
+* documenta os tipos e os limites de linha dos commits ([3d59aa5](https://github.com/MViniciusCoffe/SpendSmart/commit/3d59aa54ea2c94faef62f2b780adec578ff4d62d))
+* documenta os tipos e os limites de linha dos commits ([c0f4689](https://github.com/MViniciusCoffe/SpendSmart/commit/c0f4689449c61b8ba97a7d7823ef0dfa36729ec0))
+
 ## [0.5.2](https://github.com/MViniciusCoffe/SpendSmart/compare/v0.5.1...v0.5.2) (2026-12-01)
 
 
