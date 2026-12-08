@@ -6,6 +6,7 @@ const {
   contaDaSpec,
   criarCategoria,
   criarTransacao,
+  escaparRegex,
   irPara,
   limparConta,
   novoContexto,
@@ -30,7 +31,7 @@ test("CA-011.01 — todas as receitas cadastradas aparecem", async ({ page }) =>
   await irPara(page, "/transactions", "Transações")
   await expect(page.getByText("Receitas: 3")).toBeVisible()
   for (const { titulo } of RECEITAS) {
-    await expect(page.getByRole("row", { name: new RegExp(titulo) })).toBeVisible()
+    await expect(page.getByRole("row", { name: new RegExp(escaparRegex(titulo)) })).toBeVisible()
   }
 })
 

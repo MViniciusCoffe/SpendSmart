@@ -170,8 +170,12 @@ async function abrirDashboard(page) {
   await expect(page.getByLabel("Carregando dashboard")).toHaveCount(0)
 }
 
+// Escapa todo caractere com significado em regex (o mesmo conjunto do RegExp.escape), para o texto
+// valer literalmente dentro do padrão
+const escaparRegex = texto => texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
 // R$ com o espaço especial (NBSP) do Intl
-const reais = texto => new RegExp(`R\\$\\s*${texto.replace(/\./g, "\\.")}`)
+const reais = texto => new RegExp(`R\\$\\s*${escaparRegex(texto)}`)
 
 module.exports = {
   PASSWORD,
@@ -192,5 +196,6 @@ module.exports = {
   excluirTransacao,
   abrirDashboard,
   cartao,
+  escaparRegex,
   reais
 }
