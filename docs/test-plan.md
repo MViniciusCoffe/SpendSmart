@@ -523,10 +523,11 @@ Os limites foram fixados depois do smoke, com folga sobre a linha de base, e nã
 | exploração, 600 req/s                  |     126.579 | 23,04% |   1,42 s |        7,78 s |       59,99 s | Reprovou            |
 | estresse, rampa até 300 req/s em 2 min |      54.667 |  8,11% |   892 ms |        2,70 s |       45,24 s | Reprovou (esperado) |
 
-**Leitura:** até 200 req/s por rota (cerca de 320 req/s no total) as duas rotas respondem em
-milissegundos, sem falha. Entre 200 e 300 req/s a prontidão colapsa: a mediana continua baixa, mas a
-cauda vai a dezenas de segundos e um quarto das chamadas falha (503 ou o timeout de 60 s do k6),
-enquanto a vida, que não faz I/O, segue respondendo em 96% das vezes. O gargalo é a ida ao Supabase
+**Leitura:** até 200 req/s por rota (400 req/s no total, somando as duas) as duas rotas respondem
+em milissegundos, sem falha. Entre 200 e 300 req/s a prontidão colapsa: a mediana continua baixa,
+mas a cauda vai a dezenas de segundos e 11% de todas as requisições falham (503 ou o timeout de 60 s
+do k6). A 600 req/s a diferença entre as rotas fica clara: a prontidão responde 200 em só 23% das
+chamadas, enquanto a vida, que não faz I/O, ainda responde em 96%. O gargalo é a ida ao Supabase
 local a cada `/health`, não o Next.js.
 
 **Limites da medição:**
