@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /**
- * Teste de carga das checagens de saúde (/api/health e /health), com o k6 no Docker.
+ * Teste de carga das checagens de saúde (/api/health e /health) e do limite de requisições do
+ * /api/status, com o k6 no Docker.
  *
  *   npm run test:load                          perfil smoke: taxa baixa, mede a linha de base
  *   npm run test:load -- --perfil carga        sobe até a taxa de uso esperada, mantém e desce
  *   npm run test:load -- --perfil estresse     rampa que passa do limite medido (reprovar é o esperado)
+ *   npm run test:load -- --perfil limite       60 por minuto do mesmo IP no /api/status, depois 429
  *   npm run test:load -- --painel              abre o painel do k6 no navegador durante o teste
  *   npm run test:load -- --sem-build           reaproveita o build anterior (.next)
  *
@@ -27,7 +29,14 @@ const PORTA_PAINEL = 5665
 const URL_LOCAL = `http://localhost:${PORTA}`
 // Mesma versão fixa em todo lugar que roda o k6 (docs/test-plan.md)
 const IMAGEM_K6 = "grafana/k6:2.4.0"
-const PERFIS = ["smoke", "carga", "estresse"]
+// Perfil → script do k6. O "limite" tem script próprio: mede o 429 do /api/status, não a latência
+const SCRIPTS = {
+  smoke: "tests/load/health.js",
+  carga: "tests/load/health.js",
+  estresse: "tests/load/health.js",
+  limite: "tests/load/status-rate-limit.js"
+}
+const PERFIS = Object.keys(SCRIPTS)
 
 const cor = (codigo, texto) => (process.stdout.isTTY ? `\x1b[${codigo}m${texto}\x1b[0m` : texto)
 const negrito = texto => cor(1, texto)
@@ -188,7 +197,7 @@ async function main() {
     ...Object.entries(ambiente).flatMap(([nome, valor]) => ["-e", `${nome}=${valor}`]),
     IMAGEM_K6,
     "run",
-    "tests/load/health.js"
+    SCRIPTS[opcoes.perfil]
   ]
 
   if (opcoes.painel) {

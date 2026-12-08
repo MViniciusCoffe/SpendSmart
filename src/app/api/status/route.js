@@ -14,6 +14,7 @@ import {
   checkDatabase,
   checkAuth
 } from "@/lib/health/checks"
+import { createRateLimiter, clientIp } from "@/lib/security/rateLimit"
 
 /**
  * System Status API Endpoint
@@ -80,7 +81,36 @@ const failSimulationEnabled = () => process.env.VERCEL_ENV !== "production"
 
 export const dynamic = "force-dynamic"
 
+// 60 por minuto por IP: a página /status busca a rota a cada 30 s (2 por minuto por aba), então o
+// limite cobre cerca de 30 abas atrás do mesmo IP (uma rede com NAT, como a da universidade).
+// Detalhes e limites da proteção: src/lib/security/rateLimit.js
+const RATE_LIMIT = { limit: 60, windowMs: 60_000 }
+const limiter = createRateLimiter(RATE_LIMIT)
+
+// 429 antes de qualquer checagem: a requisição barrada não custa nada ao banco. no-store para o
+// CDN não guardar o 429 e servi-lo a quem não passou do limite.
+function tooManyRequests(retryAfterSeconds) {
+  return NextResponse.json(
+    {
+      status: "error",
+      error: `Muitas requisições. Tente de novo em ${retryAfterSeconds} s.`,
+      timestamp: new Date().toISOString()
+    },
+    {
+      status: 429,
+      headers: {
+        "Retry-After": String(retryAfterSeconds),
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff"
+      }
+    }
+  )
+}
+
 export async function GET(request) {
+  const { allowed, retryAfterSeconds } = limiter.check(clientIp(request))
+  if (!allowed) return tooManyRequests(retryAfterSeconds)
+
   try {
     const config = supabaseConfig()
     const client = getPublicClient(config)
