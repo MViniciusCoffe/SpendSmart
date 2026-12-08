@@ -268,29 +268,31 @@ Os detalhamentos estão em [docs/devops/](docs/devops/):
 
 ## Scripts principais
 
-| Script                     | Comando                                       | Quando usar                                                 |
-| -------------------------- | --------------------------------------------- | ----------------------------------------------------------- |
-| `npm run dev`              | `node scripts/dev.js`                         | **Padrão** — sobe a infra se preciso e inicia o Next        |
-| `npm run infra:up`         | `supabase start`                              | Só sobe infra (já tem `.env.local`)                         |
-| `npm run next:dev`         | `next dev`                                    | Next.js só (infra já rodando)                               |
-| `npm run infra:down`       | `supabase stop`                               | Para infra                                                  |
-| `npm run infra:reset`      | `supabase db reset`                           | Recria banco + migrations (**apaga os dados**)              |
-| `npm run infra:studio`     | `supabase studio`                             | Abre dashboard local                                        |
-| `npm run infra:status`     | `supabase status`                             | Mostra URLs e chaves                                        |
-| `npm run services:up`      | `docker compose up -d --wait`                 | Postgres puro (sem RLS)                                     |
-| `npm run migrations:new`   | `supabase migration new`                      | Cria migration `.sql` com timestamp                         |
-| `npm run migrations:up`    | `supabase migration up --local`               | Aplica as migrations pendentes no banco local               |
-| `npm run migrations:list`  | `scripts/db-migrations.js list --target ...`  | Histórico de migrations num banco remoto/compose            |
-| `npm run migrations:push`  | `scripts/db-migrations.js push --target ...`  | Aplica migrations (dry-run sem `--apply`)                   |
-| `npm run test`             | `jest tests/unit`                             | Testes unitários                                            |
-| `npm run test:integration` | `jest tests/integration/postgres --runInBand` | Integração pg-mem                                           |
-| `npm run test:regression`  | `jest tests/regression`                       | Testes de regressão (também no CI)                          |
-| `npm run test:e2e`         | `playwright test`                             | E2E e acessibilidade (build + Supabase local)               |
-| `npm run test:e2e:ui`      | `playwright test --ui`                        | Modo interativo: escolhe o teste e vê cada passo com a tela |
-| `npm run test:e2e:headed`  | `playwright test --headed`                    | Abre o Chromium e mostra o teste rodando ao vivo            |
-| `npm run test:all`         | unit + pg-mem + regressão + RLS               | Todos os testes                                             |
-| `npm run build`            | `next build`                                  | Build de produção (o mesmo que a Vercel roda)               |
-| `npm run test:mutation`    | `stryker run`                                 | Testes de mutação em `services/`                            |
+| Script                     | Comando                                         | Quando usar                                                 |
+| -------------------------- | ----------------------------------------------- | ----------------------------------------------------------- |
+| `npm run dev`              | `node scripts/dev.js`                           | **Padrão** — sobe a infra se preciso e inicia o Next        |
+| `npm run infra:up`         | `supabase start`                                | Só sobe infra (já tem `.env.local`)                         |
+| `npm run next:dev`         | `next dev`                                      | Next.js só (infra já rodando)                               |
+| `npm run infra:down`       | `supabase stop`                                 | Para infra                                                  |
+| `npm run infra:reset`      | `supabase db reset`                             | Recria banco + migrations (**apaga os dados**)              |
+| `npm run infra:studio`     | `supabase studio`                               | Abre dashboard local                                        |
+| `npm run infra:status`     | `supabase status`                               | Mostra URLs e chaves                                        |
+| `npm run services:up`      | `docker compose up -d --wait`                   | Postgres puro (sem RLS)                                     |
+| `npm run migrations:new`   | `supabase migration new`                        | Cria migration `.sql` com timestamp                         |
+| `npm run migrations:up`    | `supabase migration up --local`                 | Aplica as migrations pendentes no banco local               |
+| `npm run migrations:list`  | `scripts/db-migrations.js list --target ...`    | Histórico de migrations num banco remoto/compose            |
+| `npm run migrations:push`  | `scripts/db-migrations.js push --target ...`    | Aplica migrations (dry-run sem `--apply`)                   |
+| `npm run test`             | `jest tests/unit`                               | Testes unitários                                            |
+| `npm run test:integration` | `jest tests/integration/postgres --runInBand`   | Integração pg-mem                                           |
+| `npm run test:regression`  | `jest tests/regression`                         | Testes de regressão (também no CI)                          |
+| `npm run test:e2e`         | `playwright test`                               | E2E e acessibilidade (build + Supabase local)               |
+| `npm run test:e2e:ui`      | `playwright test --ui`                          | Modo interativo: escolhe o teste e vê cada passo com a tela |
+| `npm run test:e2e:headed`  | `playwright test --headed`                      | Abre o Chromium e mostra o teste rodando ao vivo            |
+| `npm run demo`             | `node scripts/demo.js`                          | Use cases US-001 a US-016 no navegador; `--ajuda` explica   |
+| `npm run demo:relatorio`   | `playwright show-report playwright-report/demo` | Relatório da última demonstração, critério por critério     |
+| `npm run test:all`         | unit + pg-mem + regressão + RLS                 | Todos os testes                                             |
+| `npm run build`            | `next build`                                    | Build de produção (o mesmo que a Vercel roda)               |
+| `npm run test:mutation`    | `stryker run`                                   | Testes de mutação em `services/`                            |
 
 ---
 
@@ -313,12 +315,15 @@ Resolvidos pela frente de front-end: #6, #7, #13, #22, #23, #32, #43.
 
 ## Commits
 
-Conventional Commits, em português:
+Conventional Commits, com a descrição em português e validados pelo commitlint no `commit-msg`:
 
 ```text
-docs:    feat:    fix:    refactor:    test:    chore:
+feat:  fix:  refactor:  perf:  style:  test:  docs:  build:  ci:  chore:  revert:
 ```
 
-Regra dura: **não misturar migração de banco, refactor visual e infra no mesmo commit.** O corpo
-do commit explica o _porquê_, não o _o que_. Nenhum commit deve afirmar que algo funciona sem dizer
-como foi verificado.
+- Primeira linha e **cada linha** do corpo com até 100 caracteres; corpo longo é quebrado em várias
+  linhas. `npm run commit` (commitizen) já quebra sozinho.
+- O corpo explica o _porquê_, não o _o que_, e diz como a mudança foi verificada.
+- **Regra dura:** não misturar migração de banco, refatoração visual e infra no mesmo commit.
+
+Tipos, limites e exemplo: [docs/code-conventions.md](docs/code-conventions.md#commits).

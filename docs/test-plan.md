@@ -242,13 +242,14 @@ mock. Desde a remoção das rotas são testes do trigger e da RPC no Supabase lo
 **Alvo:** o comportamento do sistema completo (navegador → Next.js → Supabase Auth/PostgREST →
 Postgres com RLS), validado a partir dos cenários BDD/Gherkin das User Stories.
 
-São três formas complementares, e a comparação entre as duas primeiras é parte da entrega da P3:
+São quatro formas complementares, e a comparação entre as duas primeiras é parte da entrega da P3:
 
 | Forma                                | Quem executa                         | Determinística? | Para que serve                                                 |
 | :----------------------------------- | :----------------------------------- | :-------------- | :------------------------------------------------------------- |
 | E2E automatizado por script (§2.3.1) | Ferramenta, local e no CI            | Sim             | Regressão dos fluxos críticos a cada mudança                   |
 | Teste instrumental por IA (§2.3.2)   | Agente de IA no navegador real       | Não             | Exploração, diagnóstico e descoberta de defeitos não previstos |
-| Aceitação manual (§2.3.3)            | QA (colega que não desenvolveu a US) | Não             | Aceite da iteração com o cliente                               |
+| Aceitação dos use cases (§2.3.3)     | Ferramenta, em qualquer ambiente     | Sim             | Conferir as 16 US de uma vez, inclusive em produção            |
+| Aceitação manual (§2.3.4)            | QA (colega que não desenvolveu a US) | Não             | Aceite da iteração com o cliente                               |
 
 #### 2.3.1 E2E automatizado por script (P3, Passos 2 e 4)
 
@@ -282,7 +283,7 @@ Fluxos adicionais, se houver tempo, em ordem de valor:
 
 | ID    | Fluxo                                                                                                                      | Por que                                                                         |
 | :---- | :------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------ |
-| ST-03 | Fluxo principal: criar conta → categorias de receita e despesa → lançamentos → saldo no dashboard (US-016) → excluir conta | Cobre o roteiro de §2.3.3 inteiro e o IT-03 pela interface                      |
+| ST-03 | Fluxo principal: criar conta → categorias de receita e despesa → lançamentos → saldo no dashboard (US-016) → excluir conta | Cobre o roteiro de §2.3.4 inteiro e o IT-03 pela interface                      |
 | ST-04 | Sair e entrar com outro usuário na mesma aba                                                                               | Regressão da #76 (cache de sessão) e da #67 (logout em outra aba); implementado |
 | ST-05 | Excluir categoria com lançamentos (CA-009.02, CA-009.05)                                                                   | Soft delete visível na interface                                                |
 
@@ -337,7 +338,36 @@ estado em tempo real.
 Sugestão de cenário: o mesmo de um fluxo automatizado (por exemplo, CA-013.02), para que a
 comparação seja sobre a mesma especificação.
 
-#### 2.3.3 Aceitação manual
+#### 2.3.3 Aceitação automatizada dos use cases (`npm run demo`)
+
+Uma spec Playwright por user story em `tests/acceptance/us-NNN.spec.js` (US-001 a US-016, 49 testes).
+Cada teste começa pelo ID do critério de [user-stories.md](user-stories.md), então o relatório HTML é a
+lista de critérios aprovados. O catálogo `tests/acceptance/use-cases.js` descreve o que cada US testa e
+quais critérios ficam fora do navegador, com o teste automatizado que os cobre (`npm run demo -- --lista`).
+
+Diferenças em relação ao E2E da §2.3.1:
+
+- **Roda em qualquer ambiente**: local (build + Supabase local), Preview (`--url`) e produção. Nada usa
+  a chave secreta (#75): cada spec cadastra uma conta `demo-<execução>-usNNN@example.com` pela tela e
+  a exclui pela tela no fim (US-004). O que não puder ser excluído é listado no fim da execução. Em
+  produção o script pede confirmação antes de criar as contas.
+- **Uma conta por spec**, com a sessão salva entre os testes do arquivo, que rodam em série: o
+  Supabase hospedado aceita 30 cadastros e logins a cada 5 minutos por IP, e a suíte inteira usa ~25.
+- **Não substitui o E2E**: ele confere o banco por fora e roda no CI; a demonstração só olha a tela.
+  A exceção é a US-004 no local, que confere a cascata no banco.
+
+| Comando                                              | O que faz                                          |
+| :--------------------------------------------------- | :------------------------------------------------- |
+| `npm run demo -- --lista`                            | Mostra cada US, o que testa e o que fica de fora   |
+| `npm run demo`                                       | Todas as US no local                               |
+| `npm run demo -- --alvo producao`                    | Todas as US em produção (pede confirmação)         |
+| `npm run demo -- --alvo preview --url https://…`     | Todas as US num deploy de Preview                  |
+| `npm run demo -- --us 1,6,13 --visivel [--lento ms]` | Só algumas US, com o navegador aberto e mais lento |
+| `npm run demo:relatorio`                             | Abre o relatório HTML da última execução           |
+
+Primeira execução local em 2026-12-01: 49/49 em 2,3 min, sem contas `demo-` restantes no banco.
+
+#### 2.3.4 Aceitação manual
 
 **Fluxo principal:** criar conta -> entrar -> ver dashboard vazio -> criar categoria de receita ->
 criar categoria de despesa -> registrar receita -> registrar despesa -> conferir saldo ->
