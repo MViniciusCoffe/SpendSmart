@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.4](https://github.com/MViniciusCoffe/SpendSmart/compare/v0.5.3...v0.5.4) (2026-12-08)
+
+
+### Documentação
+
+* adiciona o test:load na tabela de scripts do README ([c9dccfd](https://github.com/MViniciusCoffe/SpendSmart/commit/c9dccfdde0478d6e8ffb5083c40a4ffc076fe0bd))
+* corrige a leitura do teste de carga no plano de testes ([141c059](https://github.com/MViniciusCoffe/SpendSmart/commit/141c0597f08ba44cce64ca2c86f36291fd7b2129))
+
 ## [0.5.3](https://github.com/MViniciusCoffe/SpendSmart/compare/v0.5.2...v0.5.3) (2026-12-08)
 
 
