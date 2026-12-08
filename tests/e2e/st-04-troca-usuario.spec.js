@@ -54,14 +54,17 @@ test("o segundo usuário da aba vê e grava os próprios dados", async ({ page }
   await expectDashboard(page)
   await expect(page.getByRole("banner")).toContainText(bruno.name)
 
-  // Leitura: a lista de edição traz as duas categorias do Bruno
+  // Leitura: a lista de edição traz as duas categorias do Bruno, além das duas padrão que toda
+  // conta ganha no cadastro (#116). "Aluguel" e "Freelance" só existem na conta dele
   await abrirCategoriasPeloMenu(page)
   await page.getByRole("tab", { name: "Editar" }).click()
   await expect(page.getByText("Você ainda não tem categorias")).toHaveCount(0)
   await expect(page.getByLabel("Selecionar Categoria").locator("option")).toHaveText([
     "Selecione uma categoria",
     "Aluguel",
-    "Freelance"
+    "Despesas gerais",
+    "Freelance",
+    "Receitas gerais"
   ])
 
   // Escrita: a categoria nova é gravada no nome do Bruno (antes, o RLS respondia 403)

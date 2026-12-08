@@ -6,7 +6,8 @@ import {
   createTestCategory,
   createTestTransaction,
   cleanupTestData,
-  getTransactionsByUser
+  getTransactionsByUser,
+  removeDefaultCategories
 } from "@/tests/helpers/factory"
 import { assertLocalSupabase } from "@/tests/helpers/localSupabase"
 
@@ -39,6 +40,10 @@ beforeAll(async () => {
   ids = [dono.id, outro.id, vazio.id, tipo.id]
   TIPO.id = tipo.id
   OUTRO.id = outro.id
+
+  // Toda conta nasce com "Receitas gerais" e "Despesas gerais" (#116). Estas três começam sem elas,
+  // para cada teste controlar a lista inteira; a conta "sem categorias" é a que excluiu as duas
+  await removeDefaultCategories([dono.id, outro.id, vazio.id])
 
   await createTestCategory(dono.id, { name: "Transporte", type: "expense" })
   await createTestCategory(dono.id, { name: "Alimentacao", type: "expense" })

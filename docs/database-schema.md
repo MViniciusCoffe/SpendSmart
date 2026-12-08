@@ -12,6 +12,7 @@ As migrações correspondentes estão em `supabase/migrations/`:
 | `20261106150417_add_health_check.sql`                              | Cria a função `public.health_check()`, que o `/api/status` chama com a chave pública (`EXECUTE` para `anon`).                     |
 | `20261117144356_create_profile_trigger_and_delete_own_account.sql` | Cria o trigger `on_auth_user_created` (perfil a partir dos metadados do cadastro) e a RPC `public.delete_own_account()` (#75).    |
 | `20261117164421_transactions_category_type_fk.sql`                 | Troca a FK `transactions_category_fk` pela composta `(category_id, user_id, type)`, com `ON UPDATE CASCADE` (#78, IT-07).         |
+| `20261208165458_default_categories.sql`                            | O trigger de cadastro passa a criar as categorias padrão, e um backfill as dá às contas que já existiam (#116, IT-11).            |
 
 Todas são aplicadas pelo Supabase CLI (local, Preview, Produção e o Postgres do compose); ver
 [environments.md §5](environments.md#5-migrations).
@@ -89,6 +90,17 @@ O `profiles.id` recebe o UUID criado pelo Supabase Auth. Ele não possui UUID al
 conta tem perfil, e não existe conta órfã no Auth (#25). `birth_date` e `phone` vazios viram `null`.
 Isso vale para qualquer criação de usuário, inclusive o "Add user" do Studio e o
 `auth.admin.createUser` dos testes, que precisam mandar `user_metadata: { full_name }`.
+
+**Categorias padrão (#116).** Na mesma transação, o `handle_new_user()` cria duas categorias:
+"Receitas gerais" (`income`, `#10B981`) e "Despesas gerais" (`expense`, `#EF4444`). Assim, uma conta
+nova consegue registrar a primeira transação sem criar categoria antes. Elas são categorias comuns,
+que podem ser editadas e excluídas. A migration `20261208165458_default_categories.sql` também fez
+o _backfill_: deu as duas às contas que já existiam, a partir de `auth.users`, com
+`ON CONFLICT (user_id, name, type) DO NOTHING`. Com isso o backfill pode rodar de novo sem duplicar
+nada, não sobrescreve a categoria de mesmo nome e tipo que a conta já tinha e não traz de volta uma
+categoria padrão excluída (o soft delete mantém a linha, e a `unique` vale para ela). A função vem
+antes do backfill na migration: na ordem inversa, uma conta criada entre os dois passos ficaria sem
+categoria.
 
 Os metadados são só a entrada do cadastro: o trigger os lê uma vez, e a edição em configurações muda
 apenas `profiles`. Depois do cadastro, `raw_user_meta_data` pode divergir do perfil; a fonte da

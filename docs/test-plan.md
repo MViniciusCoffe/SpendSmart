@@ -87,7 +87,7 @@ detalhamento por iteração, em [test-plan-iterations.md](test-plan-iterations.m
 | Componentes (#33)                | a definir                               | a definir                           | Adiado          |
 | Integração do front-end          | `tests/e2e/` (Playwright, rede mockada) | a definir na implementação          | Planejado       |
 | Integração (pg-mem)              | `tests/integration/postgres/`           | `npm run test:integration`          | 27 testes       |
-| Integração (RLS, Supabase local) | `tests/integration/supabase/`           | `npm run test:integration:supabase` | 36 testes       |
+| Integração (RLS, Supabase local) | `tests/integration/supabase/`           | `npm run test:integration:supabase` | 42 testes       |
 | Regressão                        | `tests/regression/`                     | `npm run test:regression`           | 94 testes       |
 | Sistema (E2E automatizado)       | `tests/e2e/` (Playwright)               | `npm run test:e2e`                  | P3              |
 | Sistema (instrumental por IA)    | sessão registrada no relatório da P3    | —                                   | P3              |
@@ -228,6 +228,7 @@ Consequências da organização:
 | IT-08 | Cadastro cria Auth e perfil numa operação só         | Depende do trigger em `auth.users` (#75).                                       | `account.test.js`: perfil dos metadados; sem nome ou com data inválida, nenhuma conta fica no Auth |
 | IT-09 | `delete_own_account()` só apaga a conta do token     | Depende do `GRANT EXECUTE` e de `auth.uid()` (#75).                             | `account.test.js`: sem sessão → `42501`; a conta de outro usuário não é tocada                     |
 | IT-10 | Migrations aplicam do zero sem erro                  | Verifica o guard `to_regclass` e a ordem de execução.                           | Implícito: o pg-mem monta o schema a partir dos `.sql` e o job `rls` do CI roda `supabase start`   |
+| IT-11 | Categorias padrão no cadastro e no backfill (#116)   | Depende do trigger em `auth.users` e do SQL da migration.                       | `defaultCategories.test.js`: conta nova com as duas; backfill sem duplicar nem reviver             |
 
 Até a #75, IT-08 e IT-09 eram as rotas `/api/createProfile` e `/api/deleteAccount`, cobertas só com
 mock. Desde a remoção das rotas são testes do trigger e da RPC no Supabase local.
@@ -345,7 +346,7 @@ comparação seja sobre a mesma especificação.
 
 #### 2.3.3 Aceitação automatizada dos use cases (`npm run demo`)
 
-Uma spec Playwright por user story em `tests/acceptance/us-NNN.spec.js` (US-001 a US-016, 49 testes).
+Uma spec Playwright por user story em `tests/acceptance/us-NNN.spec.js` (US-001 a US-016, 50 testes).
 Cada teste começa pelo ID do critério de [user-stories.md](user-stories.md), então o relatório HTML é a
 lista de critérios aprovados. O catálogo `tests/acceptance/use-cases.js` descreve o que cada US testa e
 quais critérios ficam fora do navegador, com o teste automatizado que os cobre (`npm run demo -- --lista`).
@@ -611,7 +612,7 @@ Cobertura de US por nível. "Un." = unidade, "Int." = integração, "E2E" = sist
 
 **Total: 16 User Stories, 10 casos de integração (IT), 2 fluxos E2E obrigatórios e 3 opcionais (ST).**
 
-**Cobertura atual: 437 testes automatizados** (260 unidade, 27 pg-mem, 36 Supabase local, 94
+**Cobertura atual: 443 testes automatizados** (260 unidade, 27 pg-mem, 42 Supabase local, 94
 regressão e 20 E2E: 5 do ST-01, 4 do ST-02, 2 do ST-04, 1 da US-003, 1 da US-004, 6 da auditoria de
 acessibilidade e 1 do `/health`), conferidos em 2026-12-08.
 
