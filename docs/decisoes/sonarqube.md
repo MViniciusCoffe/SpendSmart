@@ -58,7 +58,7 @@ arquivo foi encontrado e os caminhos casaram.
   `secrets: inherit`, que repassa só os secrets do repositório, não os do environment `production`).
 - **`fetch-depth: 0`:** sem o histórico completo, o Sonar não calcula blame nem o código novo.
 - **Versões das actions** (`sonarqube-scan-action@v7`, `checkout@v5`): motivos em
-  [ferramentas.md §20](ferramentas.md#20-sonarqube-scan-actionv7-checkoutv5-e-o-host-como-secret).
+  [decisão 20](0020-versoes-das-actions-do-sonar.md).
 - **`secrets.SONAR_HOST_URL`, não `vars.`:** o host foi gravado como secret. Com `vars.` ele seria uma
   string vazia, e o scanner falharia com erro de URL sem apontar a causa.
 - **PR de fork não tem análise:** secrets não chegam a forks, e o job falha por falta de token, que é o

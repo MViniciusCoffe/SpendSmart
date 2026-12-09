@@ -163,7 +163,7 @@ ar), `/api/status` (página de status) e `/health` (prontidão, em `src/app/heal
   `vercel deploy --env`), senão `VERCEL_GIT_COMMIT_SHA` (Previews), senão `null`. O smoke test só
   passa com o commit que acabou de publicar: depois de um Instant Rollback a Vercel para de mover o
   domínio de produção para os deploys novos, e sem essa comparação o pipeline validaria a versão
-  antiga. Motivos completos: [ferramentas.md §31](../decisoes/ferramentas.md#31-smoke-test-pós-deploy-no-health-conferindo-o-commit-publicado).
+  antiga. Motivos completos: [decisão 31](../decisoes/0031-smoke-test-no-health.md).
 - **As checagens de banco e Auth ficam em `src/lib/health/checks.js`**, usadas pelo `/api/status` e
   pelo `/health`, para as duas rotas não divergirem. O `/api/status` responde `200` mesmo com o banco
   fora (#103); monitoramento por código HTTP usa o `/health`.

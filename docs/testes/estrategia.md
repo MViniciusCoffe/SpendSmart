@@ -104,7 +104,7 @@ teste. Um mock em `tests/regression/` só repetiria o teste de unidade sem ver o
 
 O `tests/regression/authcontext-loading-race.test.js` é o único teste com React renderizado, no
 ambiente `jsdom` só daquele arquivo, sem Testing Library
-([ferramentas.md §32](../decisoes/ferramentas.md#32-jest-environment-jsdom-para-a-regressão-do-authcontext-sem-testing-library)).
+([decisão 32](../decisoes/0032-jsdom-na-regressao.md)).
 
 ## 5. Sistema (E2E)
 

@@ -22,6 +22,6 @@ arquivo). O documento explica o porquê e aponta onde está o dado.
 | [`testes/`](testes/)                   | [estrategia.md](testes/estrategia.md)                          | Níveis de teste, regras de cada um, casos de integração e matriz por US |
 |                                        | [carga.md](testes/carga.md)                                    | k6: checagens de saúde e limite de requisições do `/api/status`         |
 |                                        | [mutacao.md](testes/mutacao.md)                                | Estudo de mutação com o Stryker e os mutantes aceitos                   |
-| [`decisoes/`](decisoes/)               | [ferramentas.md](decisoes/ferramentas.md)                      | Log de decisões de ferramenta, com o motivo de cada uma                 |
+| [`decisoes/`](decisoes/)               | [README.md](decisoes/README.md)                                | Uma decisão por arquivo, com o motivo de cada uma                       |
 |                                        | [sonarqube.md](decisoes/sonarqube.md)                          | Por que a análise estática é configurada como é                         |
 | [`disciplina/`](disciplina/README.md)  | —                                                              | Entregas da disciplina, congeladas                                      |

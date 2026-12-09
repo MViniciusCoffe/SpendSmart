@@ -99,7 +99,7 @@ rota removida.
 Sobre o UC-01: a corrida aparece no `next dev`, onde o Strict Mode roda os efeitos duas vezes, e foi
 intermitente na revalidação de 2026-11-30. No build de produção não se reproduziu, mas o defeito está
 no código e depende só da ordem em que as buscas terminam. Por isso o teste usa o React de verdade em
-jsdom e não o E2E ([tooling-decisions.md](../../decisoes/ferramentas.md) §32).
+jsdom e não o E2E ([decisão 32](../../decisoes/0032-jsdom-na-regressao.md)).
 
 Em aberto: **CA-003.04**. O critério pede o aviso "sem chamar a API", o que só é possível se a tela
 pedir a senha atual. A decisão (mudar o texto ou o produto) ficou para depois.

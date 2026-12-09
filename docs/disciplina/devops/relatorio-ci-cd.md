@@ -191,7 +191,7 @@ Revalidação em 21/11/2026: `/health` respondeu **HTTP 200**, com `database` e 
 `commit = 6d5ac837608593862bc691bcdb434a7caaa7b660` (commit da `main` antes do merge desta P5).
 
 O campo `commit` é comparado com `github.sha` pelo smoke test; sem ele, um `200` de uma versão
-antiga passaria despercebido ([decisão §31](../../decisoes/ferramentas.md#31-smoke-test-pós-deploy-no-health-conferindo-o-commit-publicado)).
+antiga passaria despercebido ([decisão §31](../../decisoes/0031-smoke-test-no-health.md)).
 Não há screenshot em arquivo: o log de cada tentativa do job `smoke-test` registra código HTTP,
 commit e corpo da resposta, e os badges do `README.md` mostram o estado atual dos workflows.
 
