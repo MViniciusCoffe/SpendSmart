@@ -150,7 +150,7 @@ Nenhum. O trigger age no servidor; nenhuma chamada no frontend precisa mudar.
 > `(category_id, user_id, type) → categories(id, user_id, type)` com `ON UPDATE CASCADE`. A FK não
 > precisa de plpgsql, propaga a mudança de tipo e ainda impede transação na categoria de outro
 > usuário. O texto abaixo fica como registro da análise; o estado atual está em
-> [database-schema.md](../arquitetura/banco-de-dados.md#publictransactions).
+> [database-schema.md](https://github.com/MViniciusCoffe/SpendSmart/blob/disciplina-2026/docs/database-schema.md#publictransactions).
 
 Rastreabilidade: RF12 do plano de testes (IT-07) e o registro em
 [Plano de testes](https://github.com/MViniciusCoffe/SpendSmart/blob/disciplina-2026/docs/test-plan.md#6-riscos-e-contingências).

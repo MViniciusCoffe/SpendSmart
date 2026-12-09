@@ -1,10 +1,29 @@
 # Convenções de código
 
-Regras de código do SpendSmart e o motivo de cada uma. É o documento canônico do assunto: as regras
-gerais (autenticação, dinheiro, `type`, soft delete) estão em
-[Regras que não se negociam](../../README.md#regras-que-não-se-negociam), o banco em
-[banco-de-dados.md](banco-de-dados.md), as variáveis e migrations em
-[ambientes.md](../desenvolvimento/ambientes.md) e as convenções de teste em [estrategia.md](../testes/estrategia.md).
+Regras de código do SpendSmart e o motivo de cada uma. Este é o documento canônico do assunto: o
+README e o `AGENTS.md` apontam para cá. O banco está em [banco-de-dados.md](banco-de-dados.md) e as
+regras de teste em [estrategia.md](../testes/estrategia.md).
+
+## Regras que não se negociam
+
+1. **Supabase Auth é a única autenticação.** Nada de JWT próprio, cookie de sessão manual nem
+   comparação de senha em SQL.
+2. **`user_id` vem sempre da sessão**, nunca do corpo da requisição nem do formulário.
+3. **O RLS é a última barreira, não a única.** Os services filtram por `user_id` em toda leitura e
+   escrita, além da política do banco.
+4. **Dinheiro é `numeric(12,2)` com `check (amount > 0)`.** Nunca float.
+5. **`type` é `income` ou `expense` do banco até a interface.** Os mappers não traduzem; "Receita" e
+   "Despesa" são só rótulos de exibição nos componentes.
+6. **Nunca concatenar input em SQL.** Só o cliente Supabase, com parâmetros.
+7. **Exclusão de categoria e transação é lógica (`deleted_at`).** Uma categoria com transações pode
+   ser excluída: as transações continuam no histórico e no dashboard. Mudar o tipo de uma categoria
+   com transações pede confirmação na tela, e quem propaga o tipo é o banco
+   ([banco-de-dados.md](banco-de-dados.md#transactions)).
+8. **Sem chave secreta na aplicação** (§Camadas). Privilégio vira função do banco.
+9. **Colunas explícitas nos services**, nada carregado de outra origem no navegador, nada de
+   `alert`/`confirm`, `dangerouslySetInnerHTML`, `innerHTML` ou `eval`.
+
+O `npm run check:agents` aplica parte delas automaticamente (§Verificação automática).
 
 ## Camadas
 
@@ -163,15 +182,8 @@ ar), `/api/status` (página de status) e `/health` (prontidão, em `src/app/heal
 
 ## Banco
 
-Resumo; os detalhes estão em [banco-de-dados.md](banco-de-dados.md) e o fluxo em
-[ambientes.md](../desenvolvimento/migrations.md).
-
-- Schema só por migration `.sql` (`npm run migrations:new -- <nome>`); nunca editar uma migration já
-  aplicada em Preview/Produção.
-- Toda referência a `auth.users` (e aos papéis `anon`/`authenticated`) fica dentro da guarda
-  `IF to_regclass('auth.users') IS NOT NULL`: o Postgres puro e o pg-mem não têm.
-- **Tabela nova** traz `REVOKE ALL ... FROM anon` e `GRANT` explícito na própria migration: o padrão
-  do schema `public` no Supabase CLI dá tudo ao `anon`.
+Schema só por migration `.sql`, com as regras de [migrations.md](../desenvolvimento/migrations.md#3-regras)
+(nunca editar migration aplicada, guard de `auth.users`, `GRANT` explícito em tabela nova).
 
 ## Verificação automática
 
