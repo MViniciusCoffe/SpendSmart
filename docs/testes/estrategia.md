@@ -92,6 +92,9 @@ Regras:
 
 ## 4. Regressão
 
+Defeito encontrado vira issue com a label `bug`: a lista de defeitos conhecidos é esse filtro no
+GitHub, não um documento.
+
 Todo defeito corrigido ganha um teste em `tests/regression/`, nomeado pela issue
 (`issue10-21-transactionService.test.js`), ou pelo assunto quando não há issue.
 
