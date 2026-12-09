@@ -2,7 +2,7 @@
 
 User Stories do SpendSmart derivadas dos requisitos funcionais RF01 a RF16 do
 `Documento de Visão` (docs BSI, versão 1.0 de 03/09/2026). Os identificadores `US-0NN` são
-estáveis e referenciados pelo [plano de testes](../testes/plano-de-testes.md).
+estáveis e referenciados pelo [plano de testes](../testes/estrategia.md).
 
 Cada User Story declara os critérios de aceitação que a matriz de casos de teste precisa
 verificar. O formato é "Como / Quero / Para que", com critérios no formato

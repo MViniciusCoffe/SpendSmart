@@ -1,4 +1,4 @@
-// ST-02 — Registrar e consultar despesa (P3, docs/testes/plano-de-testes.md §2.3.1)
+// ST-02 — Registrar e consultar despesa (P3, docs/testes/estrategia.md)
 // Rastreia US-013 (CA-013.01 a CA-013.04), docs/produto/user-stories.md.
 // Autor do script: José; US-013 desenvolvida por Marcus (regra de dupla verificação, §9).
 const { test, expect } = require("@playwright/test")

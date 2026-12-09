@@ -84,6 +84,10 @@ o que permite conferir o score sem rodar nada localmente.
 
 ### 4.1 Evolução do mutation score
 
+Rodadas do estudo feito entre outubro e novembro de 2026. A tabela não é atualizada a cada mudança:
+o score atual é o do relatório que o `mutation.yml` publica como artefato, ou o de
+`npm run test:mutation`.
+
 | Rodada                 | Commit    | Testes unitários | Mortos | Sobreviventes |      Score |
 | :--------------------- | :-------- | ---------------: | -----: | ------------: | ---------: |
 | Linha de base          | `bf7cb75` |              188 |    480 |            68 | **87,59%** |
@@ -92,7 +96,7 @@ o que permite conferir o score sem rodar nada localmente.
 | E-mail normalizado     | `0a4e4f7` |              210 |    535 |            16 | **97,10%** |
 | Senha (#11) e colunas  | `9b0e637` |              237 |    540 |            16 | **97,12%** |
 | Sessão sem cache (#76) | `083fce5` |              236 |    523 |            16 | **97,03%** |
-| Falha de rede          | (este)    |              237 |    524 |            16 | **97,04%** |
+| Falha de rede          | `cacf443` |              237 |    524 |            16 | **97,04%** |
 
 548 mutantes nas três primeiras rodadas, 551 na quarta (o validador de e-mail ganhou uma checagem
 de tipo) e 556 na quinta (tradução dos erros de senha da #11 e as listas de colunas em `mappers.js`),
@@ -112,7 +116,7 @@ testar `error.code !== undefined`. Uma versão com `error?.code` deixava um sobr
 (`OptionalChaining`), porque nada no código lança um valor que não seja objeto. O `?.` saiu, e o
 `baseService.js` voltou a 100%.
 
-### 4.2 Score final por arquivo
+### 4.2 Score por arquivo na última rodada
 
 | Arquivo                          |  Mortos | Sobreviventes |      Score |
 | :------------------------------- | ------: | ------------: | ---------: |
@@ -222,5 +226,5 @@ a formatação do log, acoplando a suíte a texto sem valor de comportamento.
 ## 8. Referências
 
 - [Stryker Mutator — documentação](https://stryker-mutator.io/docs/)
-- [Plano de testes](plano-de-testes.md)
+- [Estratégia de testes](estrategia.md)
 - [SonarQube e cobertura](../decisoes/sonarqube.md)

@@ -62,7 +62,7 @@ module.exports = {
   ],
   // Opções de cobertura são globais: dentro de um project o Jest as ignora (estavam no "unit" e
   // nenhuma valia). O escopo é o mesmo do Sonar (sonar.sources=src/services); o front-end é medido
-  // por fluxos E2E, não por linhas (docs/testes/plano-de-testes.md §2.1.2)
+  // por fluxos E2E, não por linhas (docs/testes/estrategia.md)
   collectCoverageFrom: ["src/services/**/*.js"],
   coverageReporters: ["text", "html", "json-summary", "lcov"],
   coverageDirectory: "coverage"

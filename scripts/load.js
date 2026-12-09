@@ -27,7 +27,7 @@ const RAIZ = path.resolve(__dirname, "..")
 const PORTA = 3100
 const PORTA_PAINEL = 5665
 const URL_LOCAL = `http://localhost:${PORTA}`
-// Mesma versão fixa em todo lugar que roda o k6 (docs/testes/plano-de-testes.md)
+// Mesma versão fixa em todo lugar que roda o k6 (docs/testes/carga.md)
 const IMAGEM_K6 = "grafana/k6:2.4.0"
 // Perfil → script do k6. O "limite" tem script próprio: mede o 429 do /api/status, não a latência
 const SCRIPTS = {

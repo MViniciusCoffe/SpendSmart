@@ -218,7 +218,7 @@ arquivos abaixo, em Markdown.
 | :----------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------- |
 | [Documento de Visão](docs/produto/visao.md)                                                | Escopo, personas, RF01-RF16, RNF01-RNF07, riscos e equipe                              |
 | [User Stories](docs/produto/user-stories.md)                                               | `US-001` a `US-016`, derivadas de RF01 a RF16, com critérios de aceitação              |
-| [Plano de testes](docs/testes/plano-de-testes.md)                                          | Níveis de teste, 10 casos de integração, matriz US/RF, riscos, papéis                  |
+| [Estratégia de testes](docs/testes/estrategia.md)                                          | Níveis de teste, 10 casos de integração, matriz US/RF, riscos, papéis                  |
 | [Plano de teste das iterações 1, 2 e 3](docs/disciplina/iteracoes/test-plan-iterations.md) | 31 casos de teste com passos, dados de entrada, resultado esperado e sintaxe Gherkin   |
 | [Relatório da P3](docs/disciplina/p3/relatorio-testes-sistema-ia.md)                       | E2E (Playwright), teste instrumental por IA, auditoria de usabilidade e acessibilidade |
 | [Testes de mutação](docs/testes/mutacao.md)                                                | Stryker em `services/`: score 97,12%, evolução por rodada e mutantes aceitos           |

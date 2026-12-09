@@ -4,7 +4,7 @@ Regras de código do SpendSmart e o motivo de cada uma. É o documento canônico
 gerais (autenticação, dinheiro, `type`, soft delete) estão em
 [Regras que não se negociam](../../README.md#regras-que-não-se-negociam), o banco em
 [banco-de-dados.md](banco-de-dados.md), as variáveis e migrations em
-[ambientes.md](../desenvolvimento/ambientes.md) e as convenções de teste em [plano-de-testes.md](../testes/plano-de-testes.md).
+[ambientes.md](../desenvolvimento/ambientes.md) e as convenções de teste em [estrategia.md](../testes/estrategia.md).
 
 ## Camadas
 

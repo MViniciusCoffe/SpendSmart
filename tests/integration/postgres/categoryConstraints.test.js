@@ -7,7 +7,7 @@ import {
 } from "@/tests/helpers/db"
 
 // Testes de integração de persistência das categorias: IT-04 e IT-05 do plano
-// de testes (docs/testes/plano-de-testes.md). São os casos que nenhum mock em JS consegue
+// de testes (docs/testes/estrategia.md). São os casos que nenhum mock em JS consegue
 // cobrir, porque a regra vive no banco:
 //
 //   IT-04 — Exclusão de categoria em uso é rejeitada (ON DELETE RESTRICT, 23503)

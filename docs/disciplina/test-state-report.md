@@ -108,11 +108,11 @@ também é testado.
 | Transactions: insert/update/delete cross-user | 3     | user1 não consegue inserir/atualizar/deletar transações do user2 (erro 42501) |
 | Profiles: leitura isolada                     | 2     | user1 vê seu perfil; user1 NÃO vê perfil do user2                             |
 
-| Situação             | Detalhe                                                                                                                                     |
-| :------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ |
-| `tests/integration/` | **Existe** com 6 suítes. `npm run test:integration` roda pg-mem; `npm run test:integration:supabase` roda RLS real.                         |
-| Cobertura pretendida | 10 casos (IT-01 a IT-10) especificados em [test-plan.md](../testes/plano-de-testes.md) §2.2 — **IT-01, IT-02 cobertos pela suíte RLS real** |
-| Ambiente necessário  | Stack local do Supabase CLI (Postgres + Auth + RLS de verdade) — `supabase start` + `.env.local` preenchido                                 |
+| Situação             | Detalhe                                                                                                                                                                                            |
+| :------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests/integration/` | **Existe** com 6 suítes. `npm run test:integration` roda pg-mem; `npm run test:integration:supabase` roda RLS real.                                                                                |
+| Cobertura pretendida | 10 casos (IT-01 a IT-10) especificados em [test-plan.md](https://github.com/MViniciusCoffe/SpendSmart/blob/disciplina-2026/docs/test-plan.md) §2.2 — **IT-01, IT-02 cobertos pela suíte RLS real** |
+| Ambiente necessário  | Stack local do Supabase CLI (Postgres + Auth + RLS de verdade) — `supabase start` + `.env.local` preenchido                                                                                        |
 
 **Consequência prática:** O isolamento por RLS **já é testado** em ambiente local Supabase CLI.
 O teste **não roda no CI GitHub Actions** (precisa stack local), mas valida IT-01 e IT-02.
@@ -128,7 +128,7 @@ validação de valor.
 
 Executados manualmente, sem automação. Os critérios de aceitação de cada User Story estão em
 [user-stories.md](../produto/user-stories.md) e a matriz de cobertura por nível está em
-[test-plan.md](../testes/plano-de-testes.md) §4.
+[test-plan.md](https://github.com/MViniciusCoffe/SpendSmart/blob/disciplina-2026/docs/test-plan.md) §4.
 
 ### 3.5 Análise estática e CI
 

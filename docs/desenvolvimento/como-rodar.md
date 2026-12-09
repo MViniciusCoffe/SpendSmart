@@ -94,7 +94,7 @@ passa sem nenhuma barreira de isolamento, então segurança só se testa com o S
 | Carga                 | `npm run test:load`                 | sim                       | k6 contra o build local; `npm run test:load -- --help` |
 | Todas as suítes Jest  | `npm run test:all`                  | sim                       | Unidade, pg-mem, regressão e Supabase                  |
 
-O que cada nível cobre e por quê: [plano de testes](../testes/plano-de-testes.md).
+O que cada nível cobre e por quê: [plano de testes](../testes/estrategia.md).
 
 - **E2E:** na primeira vez, `npx playwright install --with-deps chromium`. O comando faz `next build`,
   sobe `next start` na porta 3100 (não colide com o `npm run dev`), roda e derruba o servidor. Os

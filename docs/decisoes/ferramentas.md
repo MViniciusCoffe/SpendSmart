@@ -69,7 +69,7 @@ nunca executar um teste. Configurando o preset dentro do Jest, o Next continua n
 converte.
 
 **Alternativa rejeitada.** `babel.config.js` na raiz, que é o que o
-[plano de testes](../testes/plano-de-testes.md) recomendava antes desta revisão. A recomendação foi corrigida.
+[plano de testes](../testes/estrategia.md) recomendava antes desta revisão. A recomendação foi corrigida.
 
 **Registro de regressão.** Na refatoração do front-end um `babel.config.js` voltou à raiz, e o
 `next build` passou a imprimir `Using external babel configuration from .../babel.config.js`. O
@@ -481,7 +481,7 @@ teste passa errado — que é o pior defeito que uma suíte de teste pode ter.
 O que o Gherkin resolve é comunicação, não execução: ele existe para o cliente, o produto ou o
 docente lerem e validarem sem ler código. O ganho depende inteiramente de existir essa audiência.
 
-`docs/testes/plano-de-testes.md` §4 já cobre a rastreabilidade US / CT / RF em tabela Markdown, que faz o mesmo
+A matriz da `docs/testes/estrategia.md` já cobre a rastreabilidade US / CT / RF em tabela Markdown, que faz o mesmo
 papel de um feature file e é mais barata de manter num projeto com uma única pessoa escrevendo.
 
 **Alternativa rejeitada.** Gherkin em tudo. Rejeitada por duplicar a informação sem aumentar a
@@ -1052,7 +1052,7 @@ tempo.
 
 **Por que sem a Testing Library.** O teste observa o valor do contexto, não a tela: um componente de
 sonda registra cada `{ loading, user }` publicado. `createRoot` e `act` bastam. A Testing Library,
-com `jest-dom` e `user-event`, é o que o nível 2 do [plano de testes](../testes/plano-de-testes.md) §2.1.2 ("Componente") pede, e
+com `jest-dom` e `user-event`, é o que o nível 2 do [plano de testes](../testes/estrategia.md) ("Componente") pede, e
 continua adiado (#33): entra quando houver um teste de componente que precise dela.
 
 **Reavaliar quando.** Surgirem testes de componente (aí o jsdom vira o ambiente de um project

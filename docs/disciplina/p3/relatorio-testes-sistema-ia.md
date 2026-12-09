@@ -5,7 +5,7 @@ Azevedo (`@MViniciusCoffe`)
 **Disciplina:** Testes de Software, BSI/UFRN, 2026.2
 **Issue da P3:** [#83](https://github.com/MViniciusCoffe/SpendSmart/issues/83) (repositório do projeto) · [`bsi-tasks` #577](https://github.com/tacianosilva/bsi-tasks/issues/577)
 **Enunciado:** [P3.md](https://github.com/tacianosilva/bsi-tasks/blob/main/softwaretesting/20262/tarefas/P3.md)
-**Plano de testes:** [test-plan.md](../../testes/plano-de-testes.md) §2.3 e §2.5
+**Plano de testes:** [test-plan.md](https://github.com/MViniciusCoffe/SpendSmart/blob/disciplina-2026/docs/test-plan.md) §2.3 e §2.5
 
 | Seção                                                                                                 | Passo do enunciado |
 | :---------------------------------------------------------------------------------------------------- | :----------------- |
