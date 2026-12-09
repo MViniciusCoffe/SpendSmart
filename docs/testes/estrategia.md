@@ -168,17 +168,17 @@ Onde cada US é verificada além da aceitação, que cobre todas. Detalhe por cr
 
 ## 8. Requisitos não funcionais
 
-Os IDs vêm do [documento de visão](../produto/visao.md).
+Os requisitos estão descritos na [visão do produto](../produto/visao.md#4-requisitos-não-funcionais).
 
-| ID    | Requisito                                                                               | Como se verifica                                              |
-| :---- | :-------------------------------------------------------------------------------------- | :------------------------------------------------------------ |
-| RNF01 | Node.js sem servidor HTTP próprio; só as rotas serverless de `src/app/api/` e `/health` | Inspeção de `package.json` e `src/app/`                       |
-| RNF02 | Comunicação em JSON                                                                     | `api-admin-client-and-status.test.js`, `health-route.test.js` |
-| RNF03 | PostgreSQL com constraints e índices por migration                                      | IT-04, IT-05, IT-06, IT-10                                    |
-| RNF04 | Sessão do Supabase Auth; nenhum dado de um usuário visível a outro                      | IT-01, IT-02, IT-08, IT-09, ST-04                             |
-| RNF05 | CORS configurado no painel do Supabase, não no código                                   | Configuração do projeto                                       |
-| RNF06 | Porta 3000 em desenvolvimento; a Vercel não expõe porta                                 | [ambientes.md](../desenvolvimento/ambientes.md)               |
-| RNF07 | Interface, regra de negócio, cliente e rotas separados em camadas                       | `check-agents.js` e revisão                                   |
+| ID    | Como se verifica                                               |
+| :---- | :------------------------------------------------------------- |
+| RNF01 | Inspeção de `package.json` e `src/app/`                        |
+| RNF02 | `api-admin-client-and-status.test.js` e `health-route.test.js` |
+| RNF03 | IT-04, IT-05, IT-06 e IT-10                                    |
+| RNF04 | IT-01, IT-02, IT-08, IT-09 e ST-04                             |
+| RNF05 | Configuração do projeto Supabase                               |
+| RNF06 | [ambientes.md](../desenvolvimento/ambientes.md)                |
+| RNF07 | `check-agents.js` e revisão                                    |
 
 **RNF04 é o requisito de segurança central**, e se verifica pelo resultado, não pela presença do
 mecanismo: uma consulta do usuário A não pode devolver linha do usuário B.

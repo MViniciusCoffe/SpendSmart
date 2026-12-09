@@ -1,12 +1,13 @@
-﻿# User Stories
+# User Stories
 
-User Stories do SpendSmart derivadas dos requisitos funcionais RF01 a RF16 do
-`Documento de Visão` (docs BSI, versão 1.0 de 03/09/2026). Os identificadores `US-0NN` são
-estáveis e referenciados pelo [plano de testes](../testes/estrategia.md).
+User Stories do SpendSmart, derivadas dos requisitos funcionais da [visão do produto](visao.md).
+Os identificadores `US-0NN` e `CA-0NN.NN` são estáveis: cada teste de aceitação em
+`tests/acceptance/` começa pelo ID do critério que verifica, e a
+[estratégia de testes](../testes/estrategia.md) os referencia.
 
-Cada User Story declara os critérios de aceitação que a matriz de casos de teste precisa
-verificar. O formato é "Como / Quero / Para que", com critérios no formato
-"Dado / Quando / Então".
+O formato é "Como / Quero / Para que", com critérios "Dado / Quando / Então" e, quando o fluxo tem
+mais de um passo, o cenário em Gherkin. A interpretação de RF03 ("consultar usuários") é restrita ao
+próprio perfil: listar outros usuários seria uma falha de segurança.
 
 ---
 
@@ -27,9 +28,6 @@ verificar. O formato é "Como / Quero / Para que", com critérios no formato
 | CA-001.02 | Dado um e-mail já cadastrado, quando submeto, então recebo "E-mail já cadastrado" e nenhuma conta é criada  |
 | CA-001.03 | Dado senha com menos de 6 caracteres, quando submeto, então a criação é bloqueada no cliente                |
 | CA-001.04 | Dado a criação da conta bem-sucedida, quando a tela carrega, então nenhum erro aparece ao usuário           |
-
-> **Limite conhecido:** se a gravação do perfil falhar, a conta permanece criada no Auth sem
-> perfil e sem caminho de recuperação. Ver issue [#25](https://github.com/MViniciusCoffe/SpendSmart/issues/25).
 
 **Cenários formais (Gherkin):**
 
@@ -62,14 +60,12 @@ Funcionalidade: US-001 — Criar conta
     Quando a tela seguinte carrega
     Então nenhum erro aparece ao usuário
 
-  Cenário: CT01.04 — Falha na gravação do perfil exige rollback
-    Dado que o Auth cria a conta, mas a gravação do perfil falha
+  Cenário: CT01.04 — Falha na gravação do perfil não deixa conta órfã
+    Dado que a gravação do perfil falha durante o cadastro
     Quando o fluxo de cadastro termina
-    Então a conta criada é desfeita (rollback total)
-    E vejo uma mensagem de erro, sem caminho de conta órfã
+    Então nenhuma conta é criada no Auth
+    E vejo uma mensagem de erro
 
-  # CA-001.03 atendido: o cadastro bloqueia senha com menos de 6 caracteres no
-  # cliente (#43) e a criação do perfil tem rollback (#25, PR #47).
 ```
 
 ---
@@ -107,12 +103,6 @@ Funcionalidade: US-001 — Criar conta
 | CA-003.03 | Dado uma nova senha válida, quando envio, então a senha é alterada no Supabase Auth      |
 | CA-003.04 | Dado a senha atual repetida, quando envio, então o usuário é avisado sem chamar a API    |
 
-> **CA-003.01 atendido (2026-11-30).** Falhava desde a iteração 1 (BUG-06): a tela não lia o perfil.
-> Agora carrega `profileService.getProfile` e abre com nome, data de nascimento e telefone; a senha
-> nunca vem preenchida. "Salvar" só liga quando algum campo muda e só os campos alterados vão para o
-> `updateProfile`. Telefone apagado grava `null` (é o único campo opcional do cadastro). Teste:
-> `tests/e2e/us-003-perfil.spec.js`.
->
 > **CA-003.04 em discussão.** O aviso aparece, mas vem do erro `same_password` do Supabase Auth,
 > depois da chamada (#11): o cliente não conhece a senha atual. Falta decidir se o critério muda de
 > texto ou se a tela passa a pedir a senha atual.
@@ -136,11 +126,6 @@ Funcionalidade: US-001 — Criar conta
 | CA-004.03 | Dado ausência de token válido, quando chamo a RPC, então a operação é rejeitada e o usuário não é excluído        |
 | CA-004.04 | Dado a exclusão, quando tento acessar rotas privadas, então sou devolvido ao login                                |
 
-> Desde a #75 não há rota nem chave administrativa: a RPC `delete_own_account()` é `SECURITY DEFINER`
-> e apaga só a linha de `auth.uid()` em `auth.users`; as FKs `ON DELETE CASCADE` levam perfil,
-> categorias e transações. Sem sessão o banco responde `42501` (HTTP 401). Testes: IT-03 e IT-09
-> (`tests/integration/supabase/account.test.js`) e `tests/e2e/us-004-excluir-conta.spec.js`.
-
 ---
 
 ### US-005 — Acesso restrito às minhas informações
@@ -158,10 +143,6 @@ Funcionalidade: US-001 — Criar conta
 | CA-005.02 | Dado o usuário A autenticado, quando tento ler as categorias do usuário B, então o banco não devolve nenhuma linha             |
 | CA-005.03 | Dado o usuário A autenticado, quando tento alterar ou apagar um registro do usuário B, então a operação é rejeitada pelo banco |
 | CA-005.04 | Dado uma chamada à RPC `delete_own_account()` sem sessão, então recebo 401 e nada acontece                                     |
-
-> CA-005.02 e CA-005.03 são verificadas contra o Supabase local, onde o RLS existe (IT-01 e IT-02,
-> `tests/integration/supabase/rls.test.js`, #30). No PostgreSQL puro e no pg-mem o RLS não é criado,
-> porque depende de `auth.users`.
 
 ---
 
@@ -231,9 +212,6 @@ Funcionalidade: US-006 — Criar categoria
 | CA-007.03 | Dado as categorias carregadas, quando as exibo, então o tipo aparece traduzido para "receita" ou "despesa" |
 | CA-007.04 | Dado uma conta nova, quando abro a tela, então já existem "Receitas gerais" e "Despesas gerais"            |
 
-> A listagem filtra por `user_id` da sessão no próprio `categoryService` (além do RLS) e a tela
-> exibe estado vazio quando não há registros — CA-007.01 e CA-007.02 atendidos na Iteração 2.
-
 **Cenários formais (Gherkin):**
 
 ```gherkin
@@ -283,10 +261,6 @@ Funcionalidade: US-007 — Listar categorias
 | CA-008.01 | Dado uma categoria minha, quando altero os dados, então as mudanças são persistidas                                    |
 | CA-008.02 | Dado nome, tipo e cor iguais aos de outra categoria minha, quando salvo, então o banco rejeita por unicidade           |
 | CA-008.03 | Dado uma categoria com transações vinculadas, quando tento mudar o tipo, então a aplicação impede ou explica o impacto |
-
-> CA-008.03 atendido: ao mudar o tipo de uma categoria com transações, um diálogo explica o
-> impacto e, se confirmado, as transações passam ao novo tipo. Quem propaga é o banco (FK composta
-> com `ON UPDATE CASCADE`, #78), na mesma operação que muda a categoria.
 
 **Cenários formais (Gherkin):**
 
@@ -339,12 +313,6 @@ Funcionalidade: US-008 — Alterar categoria
 | CA-009.05 | Dado uma transação com categoria deletada, quando visualizo o detalhe, então a categoria aparece com indicador "deletada"             |
 | CA-009.06 | Dado uma categoria deletada sem transações, quando restauro, então a categoria volta a aparecer na listagem                           |
 
-> CA-009.01 a CA-009.06 atendidos: a aba Excluir mostra a quantidade real de
-> usos e explica o impacto antes de excluir; transações exibem "Nome (deletada)". A aba Excluir
-> também lista as categorias excluídas com a ação "Restaurar" (`categoryService.restoreCategory`).
-> Até 2026-11-30 a restauração aparecia com o ID CA-009.02 na tabela e CA-009.05 no Gherkin, repetindo
-> IDs de outros critérios; passou a ser CA-009.06.
-
 **Cenários formais (Gherkin):**
 
 ```gherkin
@@ -394,12 +362,6 @@ Funcionalidade: US-009 — Excluir categoria (soft delete)
     Então o detalhe exibe "Quantidade de usos: 3"
 ```
 
-> CA-009.01 a CA-009.06 atendidos: a aba Excluir mostra a quantidade real de
-> usos e explica o impacto antes de excluir; transações exibem "Nome (deletada)". A aba Excluir
-> também lista as categorias excluídas com a ação "Restaurar" (`categoryService.restoreCategory`).
-> Até 2026-11-30 a restauração aparecia com o ID CA-009.02 na tabela e CA-009.05 no Gherkin, repetindo
-> IDs de outros critérios; passou a ser CA-009.06.
-
 ---
 
 ## Bloco 3 — Transações
@@ -418,9 +380,6 @@ Funcionalidade: US-009 — Excluir categoria (soft delete)
 | CA-010.02 | Dado valor ausente, não numérico ou zero, quando submeto, então o formulário impede o envio e indica o campo com erro |
 | CA-010.03 | Dado uma receita registrada, quando consulto, então o título e a data aparecem preenchidos no detalhe                 |
 | CA-010.04 | Dado o valor gravado, quando consulto, então o valor tem duas casas decimais e nunca é negativo                       |
-
-> **CA-010.03 atendido.** O título vem do mesmo `TransactionForm` usado para receitas e despesas,
-> e o campo enviado bate com o do service (issues #10 e #21, PR #42).
 
 ---
 
@@ -468,9 +427,6 @@ Funcionalidade: US-009 — Excluir categoria (soft delete)
 | CA-013.03 | Dado uma despesa registrada, quando consulto o detalhe, então data e forma de pagamento aparecem preenchidas              |
 | CA-013.04 | Dado o valor gravado, quando consulto, então o valor tem duas casas decimais                                              |
 
-> **CA-013.03 atendido.** A tela lê `occurred_on` e `payment_method`, os mesmos campos que o service
-> devolve (issue #21, PR #42).
-
 **Cenários formais (Gherkin):**
 
 ```gherkin
@@ -508,8 +464,7 @@ Funcionalidade: US-013 — Registrar despesa
     Então o sistema rejeita o registro
     E nenhuma transação é persistida
 
-  # CA-013.03 atendido (issue #21, PR #42). CT13.05 (tipo da transação igual ao da
-  # categoria) é garantido pela aplicação ao mudar o tipo da categoria (CA-008.03).
+  # CT13.05 (tipo da transação igual ao da categoria) é garantido pelo banco, pela FK composta.
 ```
 
 ---
@@ -559,34 +514,3 @@ Funcionalidade: US-013 — Registrar despesa
 | CA-016.02 | Dado lançamentos agrupados por categoria, quando o dashboard carrega, então os gráficos por categoria refletem os valores reais    |
 | CA-016.03 | Dado um usuário sem lançamentos, quando o dashboard carrega, então a tela não exibe NaN nem quebra                                 |
 | CA-016.04 | Dado falha ao buscar dados, quando o dashboard carrega, então o usuário vê uma mensagem de erro e não uma tela vazia               |
-
-> CA-016.04 é apenas parcialmente atendido: é o único ponto do projeto que exibe erro ao
-> usuário. As demais telas registram a falha apenas no console.
-
----
-
-## Rastreabilidade
-
-| Requisito | User Story                                                                                    |
-| :-------- | :-------------------------------------------------------------------------------------------- |
-| RF01      | US-001                                                                                        |
-| RF02      | US-002                                                                                        |
-| RF03      | Coberto por US-003 — a listagem de usuários não existe no produto; há apenas o próprio perfil |
-| RF04      | US-003                                                                                        |
-| RF05      | US-004                                                                                        |
-| RF06      | US-006                                                                                        |
-| RF07      | US-007                                                                                        |
-| RF08      | US-008                                                                                        |
-| RF09      | US-009                                                                                        |
-| RF10      | US-010                                                                                        |
-| RF11      | US-011                                                                                        |
-| RF12      | US-012                                                                                        |
-| RF13      | US-013                                                                                        |
-| RF14      | US-014                                                                                        |
-| RF15      | US-015                                                                                        |
-| RF16      | US-005                                                                                        |
-
-RF03 ("consultar os usuários cadastrados") foi o único requisito sem correspondência direta:
-ele pressupõe que um usuário autenticado possa listar outros usuários, o que seria uma falha de
-segurança no produto. A interpretação adotada foi restrita ao próprio perfil, registrada em
-US-003.
