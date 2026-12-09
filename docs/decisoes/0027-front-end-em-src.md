@@ -18,4 +18,5 @@ apontavam para `src/`.
 **Alternativa rejeitada.** `services/` na raiz com o front-end em `src/`: dois lugares para código
 de aplicação.
 
-**Reavaliar quando.** Nunca.
+**Reavaliar quando.** O projeto deixar de ser um monolito (um backend separado, por exemplo): aí a
+raiz passa a ter mais de uma aplicação.

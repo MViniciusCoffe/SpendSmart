@@ -10,4 +10,5 @@ Prettier exige em LF, e a divergência voltava antes do commit.
 **Alternativa rejeitada.** `"auto"`, que segue o que o editor gravou. É exatamente o comportamento
 que produz a divergência.
 
-**Reavaliar quando.** Nunca: LF é o padrão para repositório com CI em Linux.
+**Reavaliar quando.** O repositório ganhar um `.gitattributes` que normalize os finais de linha
+(`* text=auto eol=lf`): aí o Git garante o LF no checkout, e a opção do Prettier vira redundância.

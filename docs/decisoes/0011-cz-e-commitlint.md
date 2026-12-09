@@ -9,4 +9,5 @@ escrita a mão, `--amend` e merge.
 
 **Alternativa rejeitada.** Só o commitlint, que recusa a mensagem mas não ajuda a escrevê-la.
 
-**Reavaliar quando.** Nunca.
+**Reavaliar quando.** Ninguém mais usar o `npm run commit`: o `cz` vira dependência sem uso, e o
+commitlint sozinho basta.

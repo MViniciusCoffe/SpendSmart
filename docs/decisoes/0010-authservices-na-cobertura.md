@@ -12,4 +12,5 @@ lacuna.
 
 **Alternativa rejeitada.** Excluir e aceitar o número.
 
-**Reavaliar quando.** Nunca.
+**Reavaliar quando.** Surgir código em `services/` que só faz sentido contra um banco de verdade
+(algo que um mock não representa). Aí a resposta é medir a integração também, não excluir o arquivo.

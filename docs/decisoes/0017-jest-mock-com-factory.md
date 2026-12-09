@@ -26,4 +26,5 @@ externa.
 
 **Alternativa rejeitada.** As duas formas acima, ambas tentadas.
 
-**Reavaliar quando.** Nunca.
+**Reavaliar quando.** O projeto trocar de runner de testes. Enquanto for o Jest com `babel-jest`, o
+hoisting é comportamento da ferramenta, e a regra vale.

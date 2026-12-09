@@ -21,7 +21,7 @@ substituiu; o texto original está na tag
 | 4   | [`test:coverage` mede só a unidade](0004-cobertura-so-da-unidade.md)                                                    |
 | 5   | [Sem `coverageThreshold`](0005-sem-coverage-threshold.md)                                                               |
 | 6   | [Prettier com `endOfLine: "lf"`](0006-prettier-lf.md)                                                                   |
-| 7   | [`.prettierignore` não é `.gitignore`](0007-prettierignore.md)                                                          |
+| 7   | [`.prettierignore` para o versionado que não é formatado](0007-prettierignore.md)                                       |
 | 8   | [Commitlint no `commit-msg`, lint-staged no `pre-commit`](0008-hooks-do-husky.md)                                       |
 | 9   | [Regras rebaixadas para aviso (revertida)](0009-regras-rebaixadas-para-aviso.md)                                        |
 | 10  | [Nenhum arquivo de `services/` sai da cobertura](0010-authservices-na-cobertura.md)                                     |

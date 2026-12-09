@@ -8,4 +8,5 @@ inglês e a descrição em português: `docs: reescreve a documentação`.
 
 **Alternativa rejeitada.** Traduzir os tipos: nenhuma ferramenta conheceria os nomes.
 
-**Reavaliar quando.** Nunca.
+**Reavaliar quando.** Entrar no projeto quem não lê português: aí a descrição passa para inglês, e
+os tipos continuam os mesmos.
