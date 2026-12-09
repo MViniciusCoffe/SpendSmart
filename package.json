@@ -61,7 +61,7 @@
   "dependencies": {
     "@heroicons/react": "^2.2.0",
     "@supabase/supabase-js": "^2.120.0",
-    "chart.js": "^4.6.2",
+    "chart.js": "^4.6.3",
     "dotenv": "^18.0.10",
     "next": "^16.5.0",
     "pg": "^8.23.1",
