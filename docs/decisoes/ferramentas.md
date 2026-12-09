@@ -381,7 +381,7 @@ que é o modo clássico de divergirem.
 alguém que só tem acesso ao repositório, aí então vale exportar um `vercel.json`.
 
 O que a Vercel **não** resolve está documentado em
-[environments.md](../desenvolvimento/ambientes.md): Production, Preview e desenvolvimento local apontam para o
+[ambientes.md](../desenvolvimento/ambientes.md): Production, Preview e desenvolvimento local apontam para o
 mesmo projeto Supabase provisório, e o mesmo `SUPABASE_SERVICE_ROLE_KEY` vale para os três.
 
 ---
@@ -834,7 +834,7 @@ Produção — e o Supabase CLI aplicando as migrations `.sql` em todos eles, po
 Credenciais remotas ficam em `.env.production.remote` e `.env.preview.remote`, nomes que o Next.js
 não carrega. Não existe mais `.env.development`, `node-pg-migrate`, migration `.js` nem
 `scripts/wait-for-postgres.js`. Esta entrada substitui as entradas 22, 24 e 25. Detalhes em
-[environments.md](../desenvolvimento/ambientes.md).
+[ambientes.md](../desenvolvimento/ambientes.md).
 
 **Por que.** Três defeitos verificados em 2026-11-04:
 
@@ -906,7 +906,7 @@ precisar de um terceiro ambiente remoto (basta um novo `--target` e um novo `.en
   `sonarqube-scan-action` e do `actions/checkout` (§20).
 - **CodeQL** em workflow próprio (`security-extended`), não no _default setup_: a configuração fica
   versionada e revisável.
-- **Deploy de produção** (`deploy.yml` + `vercel.json`): ver `environments.md` §10. Aprovação
+- **Deploy de produção** (`deploy.yml` + `vercel.json`): ver [deploy.md](../desenvolvimento/deploy.md). Aprovação
   humana pelo environment `production` do GitHub, migration antes do deploy, `vercel deploy --prod`
   com build na Vercel. Rejeitado: deixar o deploy automático da Vercel em paralelo (corrida entre
   migration e código novo) e aplicar migration sem aprovação (contraria o `--apply` manual).
@@ -916,7 +916,7 @@ precisar de um terceiro ambiente remoto (basta um novo `--target` e um novo `.en
   (main antes da `chore/tech-debt`), em `0.1.0`, com `bump-minor-pre-major`.
 
 **Configurações fora do repositório** (feitas no GitHub pelo mantenedor): environment `production`
-com aprovadores e os secrets de `environments.md` §10.1; _Settings → Actions → General → Allow
+com aprovadores e os secrets de [deploy.md](../desenvolvimento/deploy.md#configuração-uma-vez-por-repositório); _Settings → Actions → General → Allow
 GitHub Actions to create and approve pull requests_ (o release-please abre PR com o `GITHUB_TOKEN`);
 _private vulnerability reporting_ ligado em 2026-11-06 (`SECURITY.md`).
 
@@ -1015,7 +1015,7 @@ só daquele deploy). O `/health` devolve `commit` = `APP_COMMIT_SHA`, senão `VE
 - **Job separado**, depois do `production`: aparece como etapa própria no gráfico do pipeline e pode
   ser rodado de novo sem publicar outra vez.
 - **Falha deixa o pipeline vermelho, sem rollback automático.** A volta é manual (Instant Rollback ou
-  `vercel rollback`, em [environments.md](../desenvolvimento/ambientes.md)). As migrations já foram aplicadas antes
+  `vercel rollback`, em [deploy.md](../desenvolvimento/deploy.md#3-quando-o-smoke-test-falha)). As migrations já foram aplicadas antes
   do deploy; voltar o código sozinho, por reflexo, deixaria a versão antiga rodando sobre o schema
   novo. A decisão de voltar é humana, como a do `--apply` das migrations.
 
@@ -1052,7 +1052,7 @@ tempo.
 
 **Por que sem a Testing Library.** O teste observa o valor do contexto, não a tela: um componente de
 sonda registra cada `{ loading, user }` publicado. `createRoot` e `act` bastam. A Testing Library,
-com `jest-dom` e `user-event`, é o que o nível 2 do `test-plan.md` §2.1.2 ("Componente") pede, e
+com `jest-dom` e `user-event`, é o que o nível 2 do [plano de testes](../testes/plano-de-testes.md) §2.1.2 ("Componente") pede, e
 continua adiado (#33): entra quando houver um teste de componente que precise dela.
 
 **Reavaliar quando.** Surgirem testes de componente (aí o jsdom vira o ambiente de um project

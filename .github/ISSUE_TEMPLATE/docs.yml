@@ -7,7 +7,7 @@ body:
     id: documento
     attributes:
       label: Documento
-      placeholder: docs/desenvolvimento/ambientes.md §5
+      placeholder: docs/desenvolvimento/migrations.md
     validations:
       required: true
   - type: textarea

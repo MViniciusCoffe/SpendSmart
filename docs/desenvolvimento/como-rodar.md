@@ -1,277 +1,132 @@
-# Manual de execução
+# Como rodar
 
-Como instalar, configurar e executar o SpendSmart localmente, e como rodar cada suíte de testes.
-Escrito para quem nunca abriu o projeto: siga as seções em ordem.
-
-Issue: [#61](https://github.com/MViniciusCoffe/SpendSmart/issues/61).
-
----
+Como instalar, configurar e executar o SpendSmart na sua máquina, e como rodar cada suíte de testes.
+Siga as seções em ordem na primeira vez.
 
 ## 1. Pré-requisitos
 
-| Ferramenta       | Versão mínima   | Para que serve                        | Como verificar       |
-| :--------------- | :-------------- | :------------------------------------ | :------------------- |
-| **Node.js**      | `>=24.11.0`     | Next.js, Jest, Stryker                | `node --version`     |
-| **npm**          | Vem com Node.js | Dependências e scripts                | `npm --version`      |
-| **Git**          | Qualquer        | Clonar o repositório                  | `git --version`      |
-| **Docker**       | 24+             | Containers da stack local do Supabase | `docker --version`   |
-| **Supabase CLI** | 1.x             | Postgres + Auth + RLS + Studio locais | `supabase --version` |
+| Ferramenta                                                                             | Para que serve                        |
+| :------------------------------------------------------------------------------------- | :------------------------------------ |
+| [Node.js](https://nodejs.org/) (versão em `engines` no `package.json`)                 | Next.js, Jest, Playwright, Stryker    |
+| [Docker](https://docs.docker.com/get-started/get-docker/)                              | Containers do Supabase local          |
+| [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) | Postgres + Auth + RLS + Studio locais |
 
-Docker e Supabase CLI só são necessários para **subir a aplicação** e para os testes de **RLS**. Os
-testes de unidade, integração (pg-mem), regressão, cobertura e mutação rodam só com Node.js.
+Docker e Supabase CLI só são necessários para **abrir a aplicação** e para os testes que falam com o
+Supabase (RLS e E2E). Unidade, integração com pg-mem, regressão e mutação rodam só com Node.js.
 
-### 1.1 Instalando o Docker
+No Linux, o usuário precisa estar no grupo `docker` para rodar sem `sudo`
+(`sudo usermod -aG docker $USER` e reiniciar a sessão).
 
-**Docker Desktop (macOS / Windows / Linux com GUI):**
-
-```bash
-# macOS (Homebrew)
-brew install --cask docker
-
-# Windows (Chocolatey)
-choco install docker-desktop
-
-# Windows (Scoop)
-scoop install docker
-
-# Linux (.deb/.rpm)
-# Baixe em https://docs.docker.com/desktop/install/linux/
-```
-
-**Docker Engine (Linux servidor, sem GUI):**
-
-```bash
-# Ubuntu/Debian
-sudo apt-get update
-sudo apt-get install -y docker.io docker-compose-plugin
-sudo usermod -aG docker $USER
-# Reinicie a sessão ou: newgrp docker
-
-# Fedora/RHEL/CentOS
-sudo dnf install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
-sudo systemctl enable --now docker
-sudo usermod -aG docker $USER
-
-# Arch Linux
-sudo pacman -Syu
-sudo pacman -S docker docker-compose
-sudo systemctl enable --now docker
-sudo usermod -aG docker $USER
-```
-
-**Via script oficial (qualquer Linux):**
-
-```bash
-curl -fsSL https://get.docker.com | sh
-sudo usermod -aG docker $USER
-# Reinicie a sessão
-```
-
-> **Verifique a instalação:**
->
-> ```bash
-> docker --version
-> docker compose version
-> # Exemplo: Docker version 27.0.0, build xxx
-> # Exemplo: Docker Compose version v2.29.0
-> ```
-
-> **Importante:** O usuário precisa estar no grupo `docker` para rodar sem `sudo`. Após instalar, **reinicie o terminal/sessão** ou rode `newgrp docker`.
-
----
-
-### 1.2 Instalando o Supabase CLI
-
-**macOS (Homebrew):**
-
-```bash
-brew install supabase/tap/supabase
-```
-
-**Linux (binário standalone):**
-
-```bash
-curl -fsSL https://supabase.com/install.sh | sh
-# ou baixe o .tar.gz de https://github.com/supabase/cli/releases
-```
-
-**Windows (Scoop):**
-
-```bash
-scoop bucket add supabase https://github.com/supabase/scoop-bucket.git
-scoop install supabase
-```
-
-**Windows (Chocolatey):**
-
-```bash
-choco install supabase
-```
-
-**Via npm (qualquer SO com Node.js):**
-
-```bash
-npm install -g supabase
-# ou use npx supabase (sem instalação global)
-```
-
-> **Verifique a instalação:**
->
-> ```bash
-> supabase --version
-> # Exemplo: supabase version 1.187.0
-> ```
-
----
-
-## 2. Instalação
+## 2. Instalação e configuração
 
 ```bash
 git clone https://github.com/MViniciusCoffe/SpendSmart.git
 cd SpendSmart
-npm install
+npm install                       # também ativa os hooks do Husky (pre-commit e commit-msg)
+supabase start                    # sobe Postgres, Auth, Kong e Studio e aplica as migrations
+cp .env.local.example .env.local  # preencha com a saída de `npm run infra:status`
 ```
 
-O `npm install` também ativa os hooks do Husky (`pre-commit` com Prettier + ESLint e `commit-msg`
-com commitlint).
+O que vai em cada variável do `.env.local` está em [ambientes.md](ambientes.md#2-variáveis).
 
----
+> **Só o `.env.local`.** Não crie `.env.development` (o Next.js o carregaria como fallback) e não
+> defina `TEST_DATABASE_URL` no `.env.local` (§4). Arquivos `.env*` reais nunca são commitados.
 
-## 3. Configuração do ambiente
-
-```bash
-supabase start                    # sobe Postgres, Auth, Kong e Studio em containers
-npm run infra:status              # mostra URL e chaves da stack local
-cp .env.local.example .env.local  # cria o arquivo de variáveis
-```
-
-Preencha o `.env.local` com a saída do `npm run infra:status`:
-
-| Variável                               | Valor                                           | Sensível?                        |
-| :------------------------------------- | :---------------------------------------------- | :------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | `http://127.0.0.1:54321`                        | Não                              |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Chave `anon`/`publishable` do `supabase status` | Não (vai para o navegador)       |
-| `SUPABASE_SERVICE_ROLE_KEY`            | Chave `service_role` do `supabase status`       | **Sim**. Só para os testes (#75) |
-
-> **Só o `.env.local`.** Não crie `.env.development`: o Next.js o carregaria como fallback, e o
-> `npm run dev` se recusa a iniciar se ele existir. Arquivos `.env*` reais nunca são commitados; só os
-> `.example`. Não defina `TEST_DATABASE_URL` no `.env.local` (ver
-> [environments.md §6](ambientes.md#6-testes)).
-
-As migrations de `supabase/migrations/` são aplicadas automaticamente no `supabase start`. Para
-recriar o banco do zero (apaga os dados locais): `npm run infra:reset`. Bancos remotos (Preview e Produção) e o fluxo de
-migrations estão em [environments.md](ambientes.md).
-
----
-
-## 4. Executar a aplicação
+## 3. Executar a aplicação
 
 ```bash
 npm run dev
 ```
 
-O `npm run dev` (`scripts/dev.js`):
+O `npm run dev` (`scripts/dev.js`) recusa iniciar se o `.env.local` faltar, se a URL dele não for
+local ou se existir um `.env.development`; sobe o Supabase se ele estiver parado; espera os containers
+ficarem saudáveis; só então inicia o Next.js. `Ctrl+C` encerra os dois.
 
-1. recusa iniciar se o `.env.local` faltar, se o `NEXT_PUBLIC_SUPABASE_URL` dele não for local, ou
-   se existir um `.env.development`;
-2. sobe o Supabase local (`supabase start`) se ele ainda não estiver rodando;
-3. aguarda os containers ficarem saudáveis (`supabase status`), com limite de 3 minutos;
-4. só então inicia o Next.js;
-5. ao receber `Ctrl+C`, encerra o Next.js e o Supabase juntos.
+| Endereço                       | O que é                                  |
+| :----------------------------- | :--------------------------------------- |
+| <http://localhost:3000>        | Aplicação                                |
+| <http://localhost:3000/health> | Prontidão: banco e Auth (200 ou 503)     |
+| <http://localhost:54323>       | Supabase Studio (tabelas, usuários, SQL) |
 
-| Endereço                           | O que é                                  |
-| :--------------------------------- | :--------------------------------------- |
-| <http://localhost:3000>            | Aplicação                                |
-| <http://localhost:3000/api/health> | Health check da aplicação (JSON)         |
-| <http://localhost:54323>           | Supabase Studio (tabelas, usuários, SQL) |
+O banco local começa vazio. Crie uma conta em `/register`: ela já vem com as categorias padrão.
 
-**Primeiro uso:** acesse `/register`, crie uma conta (senha com 6+ caracteres) e você será levado ao
-dashboard. Cadastre categorias em **Categorias** antes de registrar receitas e despesas.
+### Comandos do Supabase local
 
-Para encerrar só o Supabase: `npm run infra:down`.
+| Comando                 | Efeito                                                           |
+| :---------------------- | :--------------------------------------------------------------- |
+| `npm run infra:up`      | `supabase start`: sobe a stack e aplica as migrations na criação |
+| `npm run infra:status`  | URLs, chaves e estado dos containers                             |
+| `npm run migrations:up` | Aplica só as migrations pendentes, preservando os dados          |
+| `npm run infra:reset`   | **Apaga os dados**, recria o banco e aplica todas as migrations  |
+| `npm run infra:studio`  | Abre o Studio                                                    |
+| `npm run infra:down`    | Para os containers, preservando os volumes                       |
 
-### 4.1 Fluxo alternativo: só Postgres (sem Auth e sem RLS)
+Criar e aplicar migrations nos bancos remotos: [migrations.md](migrations.md).
 
-Serve apenas para validar constraints e índices. Sem Supabase Auth não é possível fazer login.
+### Postgres puro (opcional, sem Auth e sem RLS)
+
+O `infra/compose.yaml` sobe só um Postgres. Não dá para abrir a aplicação contra ele (falta o Auth);
+serve para conferir que as migrations rodam num banco sem `auth.users`.
 
 ```bash
-npm run services:up                                  # Postgres em Docker (infra/compose.yaml)
+npm run services:up                                  # sobe e espera o healthcheck
 npm run migrations:push -- --target docker --apply   # aplica supabase/migrations/*.sql
+npm run services:down
 ```
 
-Não há como abrir a aplicação contra ele (falta o Auth). Detalhes em
-[local-infrastructure.md](infraestrutura-local.md#2-docker-compose-postgres-puro-opcional).
+Ele valida tabelas, constraints, FKs entre as tabelas públicas, índices e o trigger de `updated_at`.
+**Não** valida RLS, políticas, `GRANT`s nem as FKs para `auth.users`: o guard
+`IF to_regclass('auth.users') IS NOT NULL` das migrations pula essa parte. Um banco sem `auth.users`
+passa sem nenhuma barreira de isolamento, então segurança só se testa com o Supabase CLI.
 
----
+## 4. Executar os testes
 
-## 5. Executar os testes
+| Suíte                 | Comando                             | Precisa do Supabase local | O que verifica                                         |
+| :-------------------- | :---------------------------------- | :------------------------ | :----------------------------------------------------- |
+| Unidade               | `npm test`                          | não                       | `src/services/` e `src/lib/` com o Supabase mockado    |
+| Cobertura             | `npm run test:coverage`             | não                       | Unidade + relatório em `coverage/`                     |
+| Integração (pg-mem)   | `npm run test:integration`          | não                       | Constraints, FKs e unicidade, com o schema dos `.sql`  |
+| Regressão             | `npm run test:regression`           | não                       | Defeitos já corrigidos                                 |
+| Integração Supabase   | `npm run test:integration:supabase` | sim                       | RLS real, triggers, RPCs e privilégios                 |
+| Sistema (E2E)         | `npm run test:e2e`                  | sim                       | Fluxos no navegador e acessibilidade WCAG A/AA         |
+| Aceitação (use cases) | `npm run demo`                      | sim, ou `--alvo producao` | Cada user story na tela; `npm run demo -- --lista`     |
+| Mutação               | `npm run test:mutation`             | não                       | Eficácia da suíte de unidade (Stryker)                 |
+| Carga                 | `npm run test:load`                 | sim                       | k6 contra o build local; `npm run test:load -- --help` |
+| Todas as suítes Jest  | `npm run test:all`                  | sim                       | Unidade, pg-mem, regressão e Supabase                  |
 
-| Suíte                     | Comando                             | Precisa de                      | O que verifica                                               |
-| :------------------------ | :---------------------------------- | :------------------------------ | :----------------------------------------------------------- |
-| Unidade                   | `npm test`                          | Só Node.js                      | `src/services/` com o Supabase mockado                       |
-| Cobertura                 | `npm run test:coverage`             | Só Node.js                      | Unidade + relatório em `coverage/` (`lcov`, usado no Sonar)  |
-| Integração (pg-mem)       | `npm run test:integration`          | Só Node.js                      | Constraints, FKs, unicidade e migrations em banco em memória |
-| Integração Supabase (RLS) | `npm run test:integration:supabase` | `supabase start` + `.env.local` | Isolamento real entre dois usuários                          |
-| Todas                     | `npm run test:all`                  | `supabase start` + `.env.local` | Unidade, pg-mem, regressão e RLS                             |
-| Mutação                   | `npm run test:mutation`             | Só Node.js                      | Eficácia da suíte unitária (Stryker), mínimo de 85%          |
-| Regressão                 | `npm run test:regression`           | Só Node.js                      | Defeitos já corrigidos (mocks; também roda no CI)            |
-| Sistema (E2E) e acessib.  | `npm run test:e2e`                  | `supabase start` + `.env.local` | Fluxos no navegador (Playwright) e WCAG A/AA (axe)           |
+O que cada nível cobre e por quê: [plano de testes](../testes/plano-de-testes.md).
 
-- **E2E (Playwright):** na primeira vez, instale o navegador com `npx playwright install chromium`
-  (no Linux, `npx playwright install --with-deps chromium` instala também as bibliotecas do sistema).
-  O comando faz `next build`, sobe `next start` na porta **3100** (não colide com o `npm run dev` na
-  3000), roda `tests/e2e/` em Chromium headless e derruba o servidor. Os testes criam usuários
-  `e2e-<execução>-...@test.local` e os apagam no fim; recusam rodar se o `.env.local` não apontar
-  para o Supabase local. Relatório: `npm run test:e2e:report` (HTML com trace, vídeo e captura das
-  falhas). Para ver o navegador: `npx playwright test --headed`; passo a passo: `--ui`.
-- **Cobertura:** abra `coverage/lcov-report/index.html` no navegador. Meta da disciplina: 70%;
-  resultado atual: 100% em `src/services/`.
-- **Mutação:** leva alguns minutos. Abra `reports/mutation/mutation.html` no navegador. Resultados e
-  mutantes aceitos em [mutation-testing.md](../testes/mutacao.md).
-- **RLS:** sem o Supabase local, os testes de `tests/integration/supabase/` não têm contra o que
-  rodar. No CI, o job `rls` do `test.yml` sobe a stack e os executa. Não teste isolamento contra Postgres puro: dá falso positivo.
+- **E2E:** na primeira vez, `npx playwright install --with-deps chromium`. O comando faz `next build`,
+  sobe `next start` na porta 3100 (não colide com o `npm run dev`), roda e derruba o servidor. Os
+  testes criam e apagam os próprios usuários e recusam rodar se o `.env.local` não for local.
+  Relatório: `npm run test:e2e:report`; navegador visível: `npm run test:e2e:headed`; passo a passo:
+  `npm run test:e2e:ui`.
+- **Cobertura:** `coverage/lcov-report/index.html`. **Mutação:** `reports/mutation/mutation.html`.
+- **`TEST_DATABASE_URL` apaga dados.** Ela troca o pg-mem por um Postgres real, e os testes de
+  integração apagam `auth.users`, `categories` e `transactions` antes de cada caso. Como o
+  `tests/setup.js` carrega o `.env.local`, defini-la lá apaga o Supabase local a cada execução. Passe
+  só na linha de comando, apontando para um banco descartável.
+- **Isolamento entre usuários só se testa no Supabase.** Contra Postgres puro ou pg-mem, o teste
+  passa sem RLS nenhum: falso positivo.
 
----
+## 5. Qualidade de código
 
-## 6. Qualidade de código
+| Verificação       | Comando                                                         |
+| :---------------- | :-------------------------------------------------------------- |
+| ESLint            | `npm run lint:eslint:check` (corrigir: `lint:eslint:fix`)       |
+| Prettier          | `npm run lint:prettier:check` (formatar: `lint:prettier:write`) |
+| Regras do projeto | `npm run check:agents`                                          |
+| Commit interativo | `npm run commit`                                                |
 
-| Verificação         | Comando                       |
-| :------------------ | :---------------------------- |
-| ESLint              | `npm run lint:eslint:check`   |
-| ESLint (corrigir)   | `npm run lint:eslint:fix`     |
-| Prettier            | `npm run lint:prettier:check` |
-| Prettier (formatar) | `npm run lint:prettier:write` |
-| Regras do projeto   | `npm run check:agents`        |
-| Commit interativo   | `npm run commit`              |
+O `pre-commit` roda Prettier e ESLint nos arquivos do commit, e o `commit-msg` valida o Conventional
+Commit. Os mesmos checks rodam no PR: [deploy.md](deploy.md#1-integração-contínua).
 
-Antes de abrir um PR, rode: `npm test`, `npm run test:integration`, `npm run lint:eslint:check` e
-`npm run lint:prettier:check`.
+## 6. Problemas comuns
 
----
-
-## 7. Integração contínua e SonarQube
-
-Os workflows de `.github/workflows/` rodam no GitHub Actions, sem configuração local:
-
-| Workflow       | Quando roda                              | O que faz                                                                                                                        |
-| :------------- | :--------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
-| `test.yml`     | Push e PR                                | `npm run test:coverage` + `npm run test:integration`; job `rls` sobe o Supabase local e roda `npm run test:integration:supabase` |
-| `lint.yml`     | Push e PR                                | ESLint + Prettier                                                                                                                |
-| `sonar.yml`    | Push na `main` e PR                      | Cobertura + análise no SonarQube do LABENS                                                                                       |
-| `mutation.yml` | PR que altera services/testes, ou manual | Stryker com mínimo de 85%; relatório como artefato                                                                               |
-
-Painel do SonarQube: <https://labens.dct.ufrn.br/sonarqube/dashboard?id=spendsmart>. Detalhes em
-[sonarqube.md](../decisoes/sonarqube.md).
-
----
-
-## 8. Problemas comuns
-
-| Sintoma                                        | Causa provável                               | Solução                                                                 |
-| :--------------------------------------------- | :------------------------------------------- | :---------------------------------------------------------------------- |
-| `supabaseUrl is required` ao abrir a aplicação | `.env.local` ausente ou vazio                | Seção 3: copie o `.example` e preencha com `npm run infra:status`       |
-| `permission denied ... docker.sock`            | Usuário fora do grupo `docker`               | `sudo usermod -aG docker $USER` e reinicie a sessão                     |
-| `npm run dev` falha após 2 minutos             | Containers do Supabase não ficaram saudáveis | `npm run infra:down`, depois `npm run dev` de novo; confira o Docker    |
-| Porta 54321/54322/54323 em uso                 | Outra instância do Supabase rodando          | `supabase stop --all` ou pare o projeto que ocupa a porta               |
-| Login funciona mas não há dados                | Banco local recém-criado                     | Esperado: o banco local começa vazio. Cadastre categorias e lançamentos |
-| `test:integration:supabase` falha na conexão   | Supabase local parado                        | `supabase start` antes de rodar                                         |
+| Sintoma                                        | Causa provável                      | Solução                                                      |
+| :--------------------------------------------- | :---------------------------------- | :----------------------------------------------------------- |
+| `supabaseUrl is required` ao abrir a aplicação | `.env.local` ausente ou vazio       | Copie o `.example` e preencha com `npm run infra:status`     |
+| `permission denied ... docker.sock`            | Usuário fora do grupo `docker`      | `sudo usermod -aG docker $USER` e reinicie a sessão          |
+| `npm run dev` desiste de esperar o Supabase    | Containers não ficaram saudáveis    | `npm run infra:down`, depois `npm run dev`; confira o Docker |
+| Porta 54321/54322/54323 em uso                 | Outra instância do Supabase rodando | `supabase stop --all` ou pare o projeto que ocupa a porta    |
+| Testes do Supabase falham na conexão           | Supabase local parado               | `supabase start` antes de rodar                              |

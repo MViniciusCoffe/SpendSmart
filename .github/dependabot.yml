@@ -23,7 +23,7 @@ updates:
         dependency-type: development
         update-types: [minor, patch]
     ignore:
-      # ESLint 10 é incompatível com o eslint-config-next (AGENTS.md §2, tooling-decisions.md)
+      # ESLint 10 é incompatível com o eslint-config-next (docs/decisoes/ferramentas.md)
       - dependency-name: eslint
         update-types: [version-update:semver-major]
 
@@ -41,7 +41,7 @@ updates:
       actions:
         patterns: ["*"]
     ignore:
-      # Versões escolhidas de propósito (tooling-decisions.md §20): a v6 da ação do Sonar muda o
+      # Versões escolhidas de propósito (docs/decisoes/ferramentas.md §20): a v6 da ação do Sonar muda o
       # parse de `args`, e o checkout@v6 não traz ganho para estes jobs
       - dependency-name: sonarsource/sonarqube-scan-action
         update-types: [version-update:semver-major]

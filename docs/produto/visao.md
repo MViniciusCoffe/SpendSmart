@@ -7,7 +7,7 @@ Este documento descreve o sistema **tal como ele existe hoje**: um monolito full
 Supabase, sem servidor HTTP próprio. A versão anterior descrevia o backend Node.js/Express que foi
 removido do repositório (commit `2599ad9`) — os identificadores RF01 a RF16 e RNF01 a RNF07 foram
 preservados para manter a rastreabilidade com [user-stories.md](user-stories.md) e
-[test-plan.md](../testes/plano-de-testes.md).
+[plano-de-testes.md](../testes/plano-de-testes.md).
 
 ---
 
@@ -144,7 +144,7 @@ Registradas para que o teste saiba o que esperar (detalhes e issues em
 
 ## 7. Requisitos não-funcionais
 
-Os IDs e as verificações correspondentes estão detalhados em [test-plan.md](../testes/plano-de-testes.md) §3.
+Os IDs e as verificações correspondentes estão detalhados em [plano-de-testes.md](../testes/plano-de-testes.md) §3.
 
 | ID    | Requisito                 | Descrição                                                                                                                            |
 | :---- | :------------------------ | :----------------------------------------------------------------------------------------------------------------------------------- |
@@ -239,14 +239,14 @@ gráficos por categoria.
 
 ## 13. Critérios de Sucesso
 
-| Métrica                                                 | Valor Atual | Meta                                                             | Prazo                        |
-| :------------------------------------------------------ | :---------- | :--------------------------------------------------------------- | :--------------------------- |
-| Cobertura de unidade em `services/`                     | 100%        | manter >= 90%                                                    | contínuo                     |
-| Testes de integração com RLS executados (IT-01 a IT-10) | 0           | 10 casos (ver [test-plan.md](../testes/plano-de-testes.md) §2.2) | fim da unidade 1 (issue #20) |
-| Code smells no SonarQube                                | 14          | 0                                                                | iteração posterior           |
-| Cobertura de front-end (`pages/`, `components/`)        | 0%          | meta a definir                                                   | issue #33                    |
-| CI verde em `main` (test, lint, sonar)                  | verde       | sempre verde                                                     | contínuo                     |
-| User Stories por membro por iteração                    | 2 US/it     | >= 1 por membro em todas as 6 iterações                          | semestre                     |
+| Métrica                                                 | Valor Atual | Meta                                                                   | Prazo                        |
+| :------------------------------------------------------ | :---------- | :--------------------------------------------------------------------- | :--------------------------- |
+| Cobertura de unidade em `services/`                     | 100%        | manter >= 90%                                                          | contínuo                     |
+| Testes de integração com RLS executados (IT-01 a IT-10) | 0           | 10 casos (ver [plano-de-testes.md](../testes/plano-de-testes.md) §2.2) | fim da unidade 1 (issue #20) |
+| Code smells no SonarQube                                | 14          | 0                                                                      | iteração posterior           |
+| Cobertura de front-end (`pages/`, `components/`)        | 0%          | meta a definir                                                         | issue #33                    |
+| CI verde em `main` (test, lint, sonar)                  | verde       | sempre verde                                                           | contínuo                     |
+| User Stories por membro por iteração                    | 2 US/it     | >= 1 por membro em todas as 6 iterações                                | semestre                     |
 
 ---
 
@@ -255,9 +255,9 @@ gráficos por categoria.
 - Modelo BSI - Doc 001 - Documento de Visão. Processo de Desenvolvimento BSI, UFRN, CERS, DCT.
 - Modelo YP-Agentic - Doc de Visão (`tacianosilva/engenharia-software/yp-agentic/templates/doc-visao.md`).
 - [user-stories.md](user-stories.md) — US-001 a US-016 com critérios de aceitação.
-- [test-plan.md](../testes/plano-de-testes.md) — plano de testes e matriz de rastreabilidade.
+- [plano-de-testes.md](../testes/plano-de-testes.md) — plano de testes e matriz de rastreabilidade.
 - [test-state-report.md](../disciplina/test-state-report.md) — relatório do estado atual dos testes.
-- [database-schema.md](../arquitetura/banco-de-dados.md) — esquema do banco, constraints e RLS.
+- [banco-de-dados.md](../arquitetura/banco-de-dados.md) — esquema do banco, constraints e RLS.
 - Código-fonte do repositório SpendSmart (monolito Next.js + Supabase).
 
 ---

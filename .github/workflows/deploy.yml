@@ -2,7 +2,7 @@ name: Deploy de produção
 
 # Issue #48: migration antes do deploy, com aprovação humana. O deploy automático da Vercel para a
 # main está desligado (vercel.json), então este workflow é o único caminho para a produção.
-# Configuração (environment, secrets, aprovadores): docs/desenvolvimento/ambientes.md §10.
+# Configuração (environment, secrets, aprovadores): docs/desenvolvimento/deploy.md.
 on:
   push:
     branches: [main]

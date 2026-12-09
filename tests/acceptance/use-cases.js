@@ -20,7 +20,8 @@ const USE_CASES = [
     fora: [
       {
         id: "CA-002.03",
-        motivo: "A confirmação de e-mail está desligada nos três ambientes (environments.md)",
+        motivo:
+          "A confirmação de e-mail está desligada nos três ambientes (docs/desenvolvimento/ambientes.md)",
         cobertura: "tests/unit/authServices.test.js"
       },
       {

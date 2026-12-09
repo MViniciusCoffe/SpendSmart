@@ -15,7 +15,7 @@ As migrações correspondentes estão em `supabase/migrations/`:
 | `20261208165458_default_categories.sql`                            | O trigger de cadastro passa a criar as categorias padrão, e um backfill as dá às contas que já existiam (#116, IT-11).            |
 
 Todas são aplicadas pelo Supabase CLI (local, Preview, Produção e o Postgres do compose); ver
-[environments.md §5](../desenvolvimento/ambientes.md#5-migrations).
+[migrations.md](../desenvolvimento/migrations.md).
 
 > A segunda migração só tem efeito no Supabase: como `auth.users` não existe no PostgreSQL
 > local, todo o seu corpo fica dentro de um `IF` que não é satisfeito. Ver §7.

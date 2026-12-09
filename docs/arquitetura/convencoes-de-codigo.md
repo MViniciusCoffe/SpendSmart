@@ -3,8 +3,8 @@
 Regras de código do SpendSmart e o motivo de cada uma. É o documento canônico do assunto: as regras
 gerais (autenticação, dinheiro, `type`, soft delete) estão em
 [Regras que não se negociam](../../README.md#regras-que-não-se-negociam), o banco em
-[database-schema.md](banco-de-dados.md), as variáveis e migrations em
-[environments.md](../desenvolvimento/ambientes.md) e as convenções de teste em [test-plan.md](../testes/plano-de-testes.md).
+[banco-de-dados.md](banco-de-dados.md), as variáveis e migrations em
+[ambientes.md](../desenvolvimento/ambientes.md) e as convenções de teste em [plano-de-testes.md](../testes/plano-de-testes.md).
 
 ## Camadas
 
@@ -144,7 +144,7 @@ ar), `/api/status` (página de status) e `/health` (prontidão, em `src/app/heal
   `vercel deploy --env`), senão `VERCEL_GIT_COMMIT_SHA` (Previews), senão `null`. O smoke test só
   passa com o commit que acabou de publicar: depois de um Instant Rollback a Vercel para de mover o
   domínio de produção para os deploys novos, e sem essa comparação o pipeline validaria a versão
-  antiga. Motivos completos: [tooling-decisions.md §31](../decisoes/ferramentas.md#31-smoke-test-pós-deploy-no-health-conferindo-o-commit-publicado).
+  antiga. Motivos completos: [ferramentas.md §31](../decisoes/ferramentas.md#31-smoke-test-pós-deploy-no-health-conferindo-o-commit-publicado).
 - **As checagens de banco e Auth ficam em `src/lib/health/checks.js`**, usadas pelo `/api/status` e
   pelo `/health`, para as duas rotas não divergirem. O `/api/status` responde `200` mesmo com o banco
   fora (#103); monitoramento por código HTTP usa o `/health`.
@@ -163,8 +163,8 @@ ar), `/api/status` (página de status) e `/health` (prontidão, em `src/app/heal
 
 ## Banco
 
-Resumo; os detalhes estão em [database-schema.md](banco-de-dados.md) e o fluxo em
-[environments.md](../desenvolvimento/ambientes.md#5-migrations).
+Resumo; os detalhes estão em [banco-de-dados.md](banco-de-dados.md) e o fluxo em
+[ambientes.md](../desenvolvimento/migrations.md).
 
 - Schema só por migration `.sql` (`npm run migrations:new -- <nome>`); nunca editar uma migration já
   aplicada em Preview/Produção.
