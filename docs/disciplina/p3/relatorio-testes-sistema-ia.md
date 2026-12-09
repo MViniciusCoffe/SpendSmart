@@ -5,7 +5,7 @@ Azevedo (`@MViniciusCoffe`)
 **Disciplina:** Testes de Software, BSI/UFRN, 2026.2
 **Issue da P3:** [#83](https://github.com/MViniciusCoffe/SpendSmart/issues/83) (repositório do projeto) · [`bsi-tasks` #577](https://github.com/tacianosilva/bsi-tasks/issues/577)
 **Enunciado:** [P3.md](https://github.com/tacianosilva/bsi-tasks/blob/main/softwaretesting/20262/tarefas/P3.md)
-**Plano de testes:** [test-plan.md](test-plan.md) §2.3 e §2.5
+**Plano de testes:** [test-plan.md](../../test-plan.md) §2.3 e §2.5
 
 | Seção                                                                                                 | Passo do enunciado |
 | :---------------------------------------------------------------------------------------------------- | :----------------- |
@@ -214,7 +214,7 @@ fluxo. A suíte do CI usa 1 worker (padrão de `playwright.config.js`).
 `/rest/v1/transactions` e nenhuma linha no banco) em vez da restrição nativa. A validação própria é
 intencional (mensagens em português, junto do campo), então o texto do critério mudou de "o navegador
 impede o envio" para "o formulário impede o envio e indica o campo com erro", também no CA-006.02 e no
-CA-010.02, que tinham a mesma redação ([user-stories.md](user-stories.md)).
+CA-010.02, que tinham a mesma redação ([user-stories.md](../../user-stories.md)).
 
 **Controle negativo do ST-02 (revisão do Marcus).** Cada critério recebeu um defeito proposital, um
 por vez, com o teste correspondente rodando sozinho (`--retries=0`) e o código restaurado em seguida.
@@ -298,7 +298,7 @@ link "Entrar com este e-mail". O `AuthError` só se esconde quando não recebe f
 ele sempre recebia um fragmento e passou a desenhar uma caixa de erro vazia **em toda visita** ao
 cadastro.
 
-![Alerta vazio](evidence/p3/instrumental/achado-alerta-vazio.png)
+![Alerta vazio](../evidence/p3/instrumental/achado-alerta-vazio.png)
 
 O ST-01 passava, porque confere o **texto** das mensagens, e a auditoria axe também, porque caixa
 vazia não viola WCAG. O agente viu o elemento sem texto na árvore de acessibilidade e pediu a
@@ -312,7 +312,7 @@ reproduzido. O agente o reproduziu: os services guardam a sessão por 5 minutos 
 pelo `user_id` do usuário anterior. Para quem entra, as listas ficam vazias, e as escritas são
 recusadas pelo RLS, sem vazamento de dados, mas com um erro genérico.
 
-![Bruno sem as próprias categorias](evidence/p3/instrumental/achado-cache-sessao-editar.png)
+![Bruno sem as próprias categorias](../evidence/p3/instrumental/achado-cache-sessao-editar.png)
 
 A correção fica na issue #76, junto com a #67. O fluxo ST-04 do plano automatiza esse cenário e deve
 falhar até a correção.
@@ -410,10 +410,10 @@ telas auditadas. Ele passa até no mais claro (`--color-bg-active`), onde o ante
 | `--color-bg-secondary` (`#0b1115`) |        **3,99:1** |        **3,31:1** |             6,51:1 |
 | `--color-bg-active` (`#23303a`)    |        **2,84:1** |        **2,35:1** |             4,62:1 |
 
-| Antes                                                | Depois                                                 |
-| :--------------------------------------------------- | :----------------------------------------------------- |
-| ![Header antes](evidence/p3/antes/header-email.png)  | ![Header depois](evidence/p3/depois/header-email.png)  |
-| ![Ajuda antes](evidence/p3/antes/settings-ajuda.png) | ![Ajuda depois](evidence/p3/depois/settings-ajuda.png) |
+| Antes                                                   | Depois                                                    |
+| :------------------------------------------------------ | :-------------------------------------------------------- |
+| ![Header antes](../evidence/p3/antes/header-email.png)  | ![Header depois](../evidence/p3/depois/header-email.png)  |
+| ![Ajuda antes](../evidence/p3/antes/settings-ajuda.png) | ![Ajuda depois](../evidence/p3/depois/settings-ajuda.png) |
 
 **Pontuação axe:** de 6 ocorrências em 4 telas para **0 violações WCAG A/AA nas 6 telas**. A
 auditoria virou teste (`tests/e2e/a11y-audit.spec.js`): se uma violação voltar, o CI falha.
@@ -444,9 +444,9 @@ O service já devolvia a mensagem certa em português. A página acrescentava "E
 Tente novamente.", que repetia o problema e mandava tentar o que não ia funcionar. O link usa a cor da
 mensagem e é sublinhado, para não depender só da cor (WCAG 1.4.1).
 
-| Antes                                                             | Depois                                                              |
-| :---------------------------------------------------------------- | :------------------------------------------------------------------ |
-| ![Cadastro antes](evidence/p3/antes/cadastro-email-duplicado.png) | ![Cadastro depois](evidence/p3/depois/cadastro-email-duplicado.png) |
+| Antes                                                                | Depois                                                                 |
+| :------------------------------------------------------------------- | :--------------------------------------------------------------------- |
+| ![Cadastro antes](../evidence/p3/antes/cadastro-email-duplicado.png) | ![Cadastro depois](../evidence/p3/depois/cadastro-email-duplicado.png) |
 
 O ST-01 (CA-001.02) verifica a mensagem, a ausência de "Tente novamente" e que o link leva ao login.
 A primeira versão desta correção introduziu o alerta vazio da seção 4.3.1, encontrado e corrigido na

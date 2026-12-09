@@ -108,11 +108,11 @@ também é testado.
 | Transactions: insert/update/delete cross-user | 3     | user1 não consegue inserir/atualizar/deletar transações do user2 (erro 42501) |
 | Profiles: leitura isolada                     | 2     | user1 vê seu perfil; user1 NÃO vê perfil do user2                             |
 
-| Situação             | Detalhe                                                                                                                     |
-| :------------------- | :-------------------------------------------------------------------------------------------------------------------------- |
-| `tests/integration/` | **Existe** com 6 suítes. `npm run test:integration` roda pg-mem; `npm run test:integration:supabase` roda RLS real.         |
-| Cobertura pretendida | 10 casos (IT-01 a IT-10) especificados em [test-plan.md](test-plan.md) §2.2 — **IT-01, IT-02 cobertos pela suíte RLS real** |
-| Ambiente necessário  | Stack local do Supabase CLI (Postgres + Auth + RLS de verdade) — `supabase start` + `.env.local` preenchido                 |
+| Situação             | Detalhe                                                                                                                        |
+| :------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
+| `tests/integration/` | **Existe** com 6 suítes. `npm run test:integration` roda pg-mem; `npm run test:integration:supabase` roda RLS real.            |
+| Cobertura pretendida | 10 casos (IT-01 a IT-10) especificados em [test-plan.md](../test-plan.md) §2.2 — **IT-01, IT-02 cobertos pela suíte RLS real** |
+| Ambiente necessário  | Stack local do Supabase CLI (Postgres + Auth + RLS de verdade) — `supabase start` + `.env.local` preenchido                    |
 
 **Consequência prática:** O isolamento por RLS **já é testado** em ambiente local Supabase CLI.
 O teste **não roda no CI GitHub Actions** (precisa stack local), mas valida IT-01 e IT-02.
@@ -127,8 +127,8 @@ validação de valor.
 ### 3.4 Testes de sistema e aceitação
 
 Executados manualmente, sem automação. Os critérios de aceitação de cada User Story estão em
-[user-stories.md](user-stories.md) e a matriz de cobertura por nível está em
-[test-plan.md](test-plan.md) §4.
+[user-stories.md](../user-stories.md) e a matriz de cobertura por nível está em
+[test-plan.md](../test-plan.md) §4.
 
 ### 3.5 Análise estática e CI
 
@@ -140,7 +140,7 @@ Executados manualmente, sem automação. Os critérios de aceitação de cada Us
 | **Scripts de teste** | `test` (unit), `test:watch`, `test:coverage`, `test:integration` (pg-mem), `test:integration:supabase` (RLS), `test:all` (todos) |
 
 Verificado em 21/10/2026 por `npm run lint:eslint:check` e `npx prettier --check .`; o resultado
-do SonarQube está registrado em [sonarqube.md](sonarqube.md) §7.
+do SonarQube está registrado em [sonarqube.md](../sonarqube.md) §7.
 
 ---
 
@@ -148,7 +148,7 @@ do SonarQube está registrado em [sonarqube.md](sonarqube.md) §7.
 
 O número é real, mas está **escopado em `services/`**, que é o único diretório medido
 (`jest.config.js: collectCoverageFrom: ["services/**/*.js"]`). A aritmética completa está em
-[sonarqube.md](sonarqube.md) §4:
+[sonarqube.md](../sonarqube.md) §4:
 
 | Diretório    | Arquivos | Linhas    | Medido? |
 | :----------- | :------- | :-------- | :------ |
@@ -171,10 +171,10 @@ escopo.
 | :----------------------------------------------------------- | :------ | :------ | :---------------------------------------------------------------- |
 | RLS testado apenas local (não no CI)                         | Alto    | Médio   | Issue #20 (bloqueia CI de RLS), #30                               |
 | Front-end sem cobertura (`pages/`, `components/`)            | Médio   | Médio   | Issue #33                                                         |
-| 14 code smells corrigidos (12 `S2223`, 2 `parseFloat`)       | —       | —       | [sonarqube.md](sonarqube.md) §7 — verificado 2026-10              |
+| 14 code smells corrigidos (12 `S2223`, 2 `parseFloat`)       | —       | —       | [sonarqube.md](../sonarqube.md) §7 — verificado 2026-10           |
 | Defeitos conhecidos de contrato de UI (`#32`, `#43`)         | Médio   | Baixo   | README "Defeitos conhecidos"                                      |
-| Ambiente único: Dev/Preview/Prod no mesmo banco Supabase     | Alto    | Médio   | Issue #20, [environments.md](environments.md)                     |
-| Cobertura do Sonar limitada ao escopo `services/`            | Baixo   | Baixo   | Decisão registrada em [sonarqube.md](sonarqube.md) §4             |
+| Ambiente único: Dev/Preview/Prod no mesmo banco Supabase     | Alto    | Médio   | Issue #20, [environments.md](../environments.md)                  |
+| Cobertura do Sonar limitada ao escopo `services/`            | Baixo   | Baixo   | Decisão registrada em [sonarqube.md](../sonarqube.md) §4          |
 | Duplicação de migração de soft delete (2 arquivos idênticos) | Baixo   | Baixo   | `supabase/migrations/1790304277050_*.sql` + `1791833057050_*.sql` |
 
 ---
@@ -189,4 +189,4 @@ negócio é hoje a parte mais bem coberta do sistema.
 O débito principal é o **RLS não rodar no CI**: o teste `rls.test.js` valida IT-01/IT-02 localmente,
 mas precisa de stack Supabase CLI que não está no GitHub Actions. A issue #30 captura isso.
 O requisito central de privacidade (RNF04) tem evidência automatizada local, mas não na CI.
-Isso está planejado nas iterações seguintes ([iteration-plan.md](iteration-plan.md), issues #20, #30).
+Isso está planejado nas iterações seguintes ([iteration-plan.md](iteracoes/iteration-plan.md), issues #20, #30).

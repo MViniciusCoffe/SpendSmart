@@ -7,8 +7,8 @@
 
 Relatório de QA dos Testes de Aceitação (Testes de Sistema) da Iteração 1 do SpendSmart.
 **Escopo oficial: US-010 — Registrar receita**, implementada por Marcus Vinícius, conforme o
-[plano da Iteração 1](iteration-1.md) e os casos CT10.01–CT10.05 de
-[test-plan-iterations.md](test-plan-iterations.md). Como atividade complementar, o QA executou
+[plano da Iteração 1](../iteracoes/iteration-1.md) e os casos CT10.01–CT10.05 de
+[test-plan-iterations.md](../iteracoes/test-plan-iterations.md). Como atividade complementar, o QA executou
 também uma **varredura** sobre as demais User Stories do sistema (Seção 6), cujos achados ficam
 registrados para as próximas iterações.
 
@@ -60,7 +60,7 @@ registrados para as próximas iterações.
   `.env.development` válido antes do fechamento da iteração.**
 - **🚫 CT10.05 e demais casos de isolamento estão bloqueados**: dependem de RLS ativo, que só
   existe na stack local do Supabase CLI (issues #20 e #30). Bloqueio de ambiente, não falha de
-  implementação — conforme §10 de [test-plan-iterations.md](test-plan-iterations.md).
+  implementação — conforme §10 de [test-plan-iterations.md](../iteracoes/test-plan-iterations.md).
 
 ---
 

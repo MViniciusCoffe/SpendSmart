@@ -6,7 +6,7 @@ iterações**, distribuídas em 3 unidades (2 iterações por unidade).
 Regra obrigatória da entrega P1: **cada membro recebe pelo menos uma User Story por iteração.**
 A distribuição abaixo respeita a regra em todas as 6 iterações.
 
-As User Stories estão em [user-stories.md](user-stories.md); os testes de aceitação das iterações 1
+As User Stories estão em [user-stories.md](../../user-stories.md); os testes de aceitação das iterações 1
 e 2 estão em [test-plan-iterations.md](test-plan-iterations.md); o plano detalhado da iteração 1
 está em [iteration-1.md](iteration-1.md).
 
@@ -45,7 +45,7 @@ Verificações da regra:
 
 - **Todo membro tem pelo menos 1 US em toda iteração.** ✅
 - **As 16 US-001 a US-016 são alocadas exatamente uma vez.** ✅
-- Rastreabilidade RF -> US está fechada em [user-stories.md](user-stories.md) (seção
+- Rastreabilidade RF -> US está fechada em [user-stories.md](../../user-stories.md) (seção
   "Rastreabilidade"); aqui a distribuição cobre as 16 US.
 
 ### 2.1 Justificativa da alocação
@@ -64,7 +64,7 @@ Cada iteração segue o mesmo fluxo, copiado das instruções das Tarefas 02 e 0
 
 | Etapa                                           | Papel         | Entrega                                                              |
 | :---------------------------------------------- | :------------ | :------------------------------------------------------------------- |
-| 1. Especificação da US com cenários BDD/Gherkin | Analista/Dev  | Atualização de [user-stories.md](user-stories.md)                    |
+| 1. Especificação da US com cenários BDD/Gherkin | Analista/Dev  | Atualização de [user-stories.md](../../user-stories.md)              |
 | 2. Implementação da funcionalidade              | Desenvolvedor | Código na branch da issue do projeto                                 |
 | 3. Testes de unidade com mocks                  | Desenvolvedor | Suíte em `tests/unit/`                                               |
 | 4. Pelo menos 1 teste de integração             | Desenvolvedor | Suíte de integração (ver §5)                                         |
@@ -97,4 +97,4 @@ Cada iteração segue o mesmo fluxo, copiado das instruções das Tarefas 02 e 0
 Os testes de integração exigidos por iteração não têm onde rodar hoje: `tests/integration/` não
 existe e a stack local do Supabase não foi montada (issue #20). Criar o diretório e o ambiente é
 **pré-requisito da iteração I2**, senão a exigência de "pelo menos um teste de integração" fica
-descumprida de iteração em iteração. Detalhes em [test-state-report.md](test-state-report.md) §3.2.
+descumprida de iteração em iteração. Detalhes em [test-state-report.md](../test-state-report.md) §3.2.

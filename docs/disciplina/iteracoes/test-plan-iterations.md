@@ -25,7 +25,7 @@ Tarefas 02 e 03 da disciplina.
 ### Objetivos
 
 - Definir, para cada User Story alocada, casos de teste com pré-condições, passos, dados de entrada
-  e resultado esperado, cobrindo os critérios de aceitação de [user-stories.md](user-stories.md).
+  e resultado esperado, cobrindo os critérios de aceitação de [user-stories.md](../../user-stories.md).
 - Executar os 31 casos planejados nas três iterações e registrar as evidências no Relatório de
   Testes de Aceitação, escrito pelo QA que não desenvolveu a história.
 - Registrar os defeitos conhecidos (issues #10, #21, #25) como casos de regressão, transformando-os
@@ -59,7 +59,7 @@ Tarefas 02 e 03 da disciplina.
 | I3       | US-016 | Consultar o dashboard | RF10–RF15 (agregados) | Marcus Vinícius |
 
 **Fora do escopo:** visual/aparência, testes de carga, compatibilidade de navegadores — conforme
-[test-plan.md](test-plan.md) §1.2.
+[test-plan.md](../../test-plan.md) §1.2.
 
 ### Pré-condições gerais
 
@@ -291,7 +291,7 @@ Cenário: Falha ao carregar
 > O dashboard ainda não tem teste automatizado: o front-end está fora da cobertura (issue #33). Os
 > dados que ele soma vêm de `transactionService.getTransactions` e
 > `categoryService.getCategories({ includeDeleted: true })`, cobertos por testes de unidade e de
-> mutação ([mutation-testing.md](mutation-testing.md)).
+> mutação ([mutation-testing.md](../../mutation-testing.md)).
 
 ---
 
@@ -335,13 +335,13 @@ quais 1 com verificação de isolamento).
 
 ## 9. Riscos
 
-| Risco                                                                      | Impacto                          | Mitigação / Contingência                                                                                       |
-| :------------------------------------------------------------------------- | :------------------------------- | :------------------------------------------------------------------------------------------------------------- |
-| RLS não ativo no banco local (`to_regclass('auth.users')` não é criado)    | Alto. Isolamento não exercitado  | CT07.03 e CT10.05 rodam apenas na stack local do Supabase; sem ela, registrar como **bloqueada** (issue #20).  |
-| Defeitos conhecidos das US (issues #10, #21, #25) podem falhar na execução | Médio. Confundir plano reprovado | Casos marcados **Defeito conhecido** devem resultar em "Falhou" com evidência, sem reprovar o plano.           |
-| Datas das iterações 4 a 6 ainda não conciliadas com o usuário              | Baixo. Atraso no planejamento    | Nenhum impacto na I1–I3; revisar o cronograma na reunião de fechamento da unidade 2.                           |
-| Falta de dupla verificação (QA aprova a própria US)                        | Médio. Vaidade no aceite         | Regra de [test-plan.md](test-plan.md) §9: relatório sempre escrito pelo colega que não desenvolveu a história. |
-| Falha de ambiente (banco indisponível, migrations não aplicadas)           | Médio. Bloqueio de execução      | Critérios de entrada (§8.1) devem estar marcados antes de iniciar; re-seed dos dados sintéticos.               |
+| Risco                                                                      | Impacto                          | Mitigação / Contingência                                                                                             |
+| :------------------------------------------------------------------------- | :------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
+| RLS não ativo no banco local (`to_regclass('auth.users')` não é criado)    | Alto. Isolamento não exercitado  | CT07.03 e CT10.05 rodam apenas na stack local do Supabase; sem ela, registrar como **bloqueada** (issue #20).        |
+| Defeitos conhecidos das US (issues #10, #21, #25) podem falhar na execução | Médio. Confundir plano reprovado | Casos marcados **Defeito conhecido** devem resultar em "Falhou" com evidência, sem reprovar o plano.                 |
+| Datas das iterações 4 a 6 ainda não conciliadas com o usuário              | Baixo. Atraso no planejamento    | Nenhum impacto na I1–I3; revisar o cronograma na reunião de fechamento da unidade 2.                                 |
+| Falta de dupla verificação (QA aprova a própria US)                        | Médio. Vaidade no aceite         | Regra de [test-plan.md](../../test-plan.md) §9: relatório sempre escrito pelo colega que não desenvolveu a história. |
+| Falha de ambiente (banco indisponível, migrations não aplicadas)           | Médio. Bloqueio de execução      | Critérios de entrada (§8.1) devem estar marcados antes de iniciar; re-seed dos dados sintéticos.                     |
 
 ---
 
@@ -349,10 +349,10 @@ quais 1 com verificação de isolamento).
 
 - Modelo BSI - Doc 005 - Plano de Testes da Iteração. Processo de Desenvolvimento BSI, UFRN, CERS, DCT.
 - Modelo YP-Agentic - Plano de Teste da Iteração (`tacianosilva/engenharia-software/yp-agentic/templates/plano-teste-iteracao.md`).
-- [test-plan.md](test-plan.md) — plano geral, níveis de teste, matriz US x CT e riscos.
-- [user-stories.md](user-stories.md) — critérios de aceitação de US-001, US-002, US-007, US-010, US-013 e US-016.
+- [test-plan.md](../../test-plan.md) — plano geral, níveis de teste, matriz US x CT e riscos.
+- [user-stories.md](../../user-stories.md) — critérios de aceitação de US-001, US-002, US-007, US-010, US-013 e US-016.
 - [iteration-plan.md](iteration-plan.md) — cronograma das 6 iterações e distribuição de US.
-- [test-state-report.md](test-state-report.md) — estado atual da suíte e defeitos conhecidos.
+- [test-state-report.md](../test-state-report.md) — estado atual da suíte e defeitos conhecidos.
 - Enunciados da disciplina: `softwaretesting/20262/tarefas/P2.md` e `P3.md` (`tacianosilva/bsi-tasks`).
 
 ---
@@ -366,4 +366,4 @@ quais 1 com verificação de isolamento).
   Supabase (issue #20). Sem esse ambiente, registrar a execução como **bloqueada** e não como
   aprovada.
 - A execução dos casos de aceitação manual segue o fluxo principal de
-  [test-plan.md](test-plan.md) §2.3.
+  [test-plan.md](../../test-plan.md) §2.3.

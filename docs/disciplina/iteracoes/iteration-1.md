@@ -28,7 +28,7 @@ real no banco (integração).
 | **US-010** | Registrar receita | RF10       | Marcus Vinícius    | M       | Alta       |
 
 Especificação completa, com critérios de aceitação e cenários BDD/Gherkin, em
-[user-stories.md](user-stories.md) e [test-plan-iterations.md](test-plan-iterations.md).
+[user-stories.md](../../user-stories.md) e [test-plan-iterations.md](test-plan-iterations.md).
 
 ### 2.1 US-001 — Criar conta (José Samuel)
 
@@ -92,7 +92,7 @@ Especificação completa, com critérios de aceitação e cenários BDD/Gherkin,
 - [x] Código da branch `main` disponível
 - [ ] Especificação das US-001 e US-010 com cenários Gherkin
 - [ ] Suíte de unidade existente e passando (base: 65 testes — ver
-      [test-state-report.md](test-state-report.md))
+      [test-state-report.md](../test-state-report.md))
 - [ ] Ambiente de integração disponível (issue #20)
 - [ ] Análise estática configurada no LABENS
 

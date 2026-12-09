@@ -14,7 +14,7 @@ servidor HTTP próprio.
 Os identificadores RF01 a RF16 e RNF01 a RNF07 vêm do [documento de visão](vision.md) e são
 preservados para que a rastreabilidade entre requisito, User Story e caso de teste continue estável.
 As User Stories e os cenários BDD/Gherkin estão em [user-stories.md](user-stories.md); o
-detalhamento por iteração, em [test-plan-iterations.md](test-plan-iterations.md).
+detalhamento por iteração, em [test-plan-iterations.md](disciplina/iteracoes/test-plan-iterations.md).
 
 ### Objetivos
 
@@ -31,10 +31,10 @@ detalhamento por iteração, em [test-plan-iterations.md](test-plan-iterations.m
 
 ### Tarefas da disciplina que este plano atende
 
-| Tarefa | Conteúdo                                                                         | Onde está a evidência                                                                            |
-| :----- | :------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------- |
-| P2     | Plano Geral de Testes, Plano de Teste das Iterações, SonarQube e CI              | Este documento, [test-plan-iterations.md](test-plan-iterations.md), [sonarqube.md](sonarqube.md) |
-| P3     | Testes de sistema (E2E), teste instrumental com IA, usabilidade e acessibilidade | §2.3, §2.5 e §10 deste documento; relatório em `docs/relatorio-testes-sistema-ia.md` (a criar)   |
+| Tarefa | Conteúdo                                                                         | Onde está a evidência                                                                                                 |
+| :----- | :------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| P2     | Plano Geral de Testes, Plano de Teste das Iterações, SonarQube e CI              | Este documento, [test-plan-iterations.md](disciplina/iteracoes/test-plan-iterations.md), [sonarqube.md](sonarqube.md) |
+| P3     | Testes de sistema (E2E), teste instrumental com IA, usabilidade e acessibilidade | §2.3, §2.5 e §10 deste documento; relatório em `docs/disciplina/p3/relatorio-testes-sistema-ia.md` (a criar)          |
 
 ---
 
@@ -260,7 +260,7 @@ São quatro formas complementares, e a comparação entre as duas primeiras é p
 #### 2.3.1 E2E automatizado por script (P3, Passos 2 e 4)
 
 **Ferramenta: Playwright.** A pesquisa comparativa exigida pela P3 (Selenium WebDriver/IDE, Cypress e
-Playwright) e a justificativa completa ficam no relatório `docs/relatorio-testes-sistema-ia.md`.
+Playwright) e a justificativa completa ficam no relatório `docs/disciplina/p3/relatorio-testes-sistema-ia.md`.
 Critérios da comparação, conforme o enunciado: licença e limitações da versão gratuita, arquitetura
 de execução (WebDriver HTTP, CDP/WebSockets ou execução no navegador), aderência à stack
 (JavaScript, Next.js 16, React 19), gravação, depuração visual e relatórios, e execução headless no
@@ -298,7 +298,7 @@ Supabase CLI local, nunca contra a Vercel ou os bancos remotos (`tests/e2e/suppo
 outro host). O build de produção é usado porque, em `next dev`, o Fast Refresh recarregava `/login` em
 laço e a auditoria não terminava. Cada execução cria usuários próprios (`e2e-<execução>-...@test.local`)
 e os remove ao final, como a suíte de RLS. Evidências no
-[relatório da P3](relatorio-testes-sistema-ia.md) §3.3.
+[relatório da P3](disciplina/p3/relatorio-testes-sistema-ia.md) §3.3.
 
 **Estado (2026-11-08):** ST-01 implementado (5 testes) e ST-02 implementado (4 testes, um por
 critério CA-013.01 a CA-013.04), ambos no CI, no job `rls` do `test.yml`, com o relatório HTML como
@@ -740,7 +740,7 @@ Distribuição por nível:
 
 Regra de dupla verificação: **ninguém aprova a própria US.** O relatório de Testes de Aceitação de
 cada iteração é sempre escrito pelo colega que não desenvolveu a história, conforme
-[iteration-plan.md](iteration-plan.md) §3. Na P3, a mesma regra orienta a autoria dos fluxos E2E.
+[iteration-plan.md](disciplina/iteracoes/iteration-plan.md) §3. Na P3, a mesma regra orienta a autoria dos fluxos E2E.
 
 ---
 
@@ -750,12 +750,12 @@ cada iteração é sempre escrito pelo colega que não desenvolveu a história, 
 | :------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------- | :----------------------------------------------------- |
 | Issue "P3 - Testes de Sistema, Testes Instrumentais com IA, Usabilidade e Acessibilidade - Grupo <Nome>"       | `bsi-tasks` e repositório do projeto                      | Feito (#83 e `bsi-tasks` #577)                         |
 | Branches da entrega (ex.: `docs/#<id>-testes-sistema-ia`, `test/#<id>-e2e-suite`)                              | Repositório do projeto                                    | Feito (`test/#83-e2e-suite`, `test/#83-st-02-despesa`) |
-| Pesquisa comparativa de ferramentas E2E e decisão técnica                                                      | `docs/relatorio-testes-sistema-ia.md`                     | Feito                                                  |
-| Pesquisa sobre IA em testes de sistema e teste instrumental                                                    | `docs/relatorio-testes-sistema-ia.md`                     | Feito                                                  |
+| Pesquisa comparativa de ferramentas E2E e decisão técnica                                                      | `docs/disciplina/p3/relatorio-testes-sistema-ia.md`       | Feito                                                  |
+| Pesquisa sobre IA em testes de sistema e teste instrumental                                                    | `docs/disciplina/p3/relatorio-testes-sistema-ia.md`       | Feito                                                  |
 | Scripts E2E (ST-01, ST-02) e comando de execução documentado                                                   | `tests/e2e/` e [execution-manual.md](execution-manual.md) | Feito (ST-01 e ST-02)                                  |
 | Evidências da execução E2E (e job headless no CI, recomendado)                                                 | Relatório e `.github/workflows/test.yml`                  | Feito (CI no job `rls`)                                |
-| Sessão de teste instrumental por IA e análise comparativa                                                      | `docs/relatorio-testes-sistema-ia.md`                     | Feito                                                  |
-| Auditoria de acessibilidade e de usabilidade (linha de base)                                                   | `docs/relatorio-testes-sistema-ia.md`                     | Feito                                                  |
+| Sessão de teste instrumental por IA e análise comparativa                                                      | `docs/disciplina/p3/relatorio-testes-sistema-ia.md`       | Feito                                                  |
+| Auditoria de acessibilidade e de usabilidade (linha de base)                                                   | `docs/disciplina/p3/relatorio-testes-sistema-ia.md`       | Feito                                                  |
 | ≥ 2 melhorias de usabilidade/acessibilidade (Antes × Depois)                                                   | PR para `main`, referenciado no relatório                 | Feito (2)                                              |
 | Links atualizados em `softwaretesting/20262/README.md`                                                         | `bsi-tasks`                                               | Feito (`bsi-tasks` PR #578)                            |
 | Texto no SIGAA: grupo, integrantes e usuários do GitHub, issue, PRs, relatório, scripts E2E e PR das melhorias | SIGAA                                                     | Após o merge do ST-02                                  |
@@ -777,7 +777,7 @@ Request.
 - Nielsen, J. — 10 Usability Heuristics for User Interface Design.
 - [vision.md](vision.md) — escopo, requisitos funcionais (RF01 a RF16) e não funcionais (RNF01 a RNF07).
 - [user-stories.md](user-stories.md) — US-001 a US-016 com critérios de aceitação e cenários Gherkin.
-- [test-plan-iterations.md](test-plan-iterations.md) — casos de teste por iteração (PTI).
-- [test-state-report.md](test-state-report.md) — estado atual da suíte e histórico de falhas.
+- [test-plan-iterations.md](disciplina/iteracoes/test-plan-iterations.md) — casos de teste por iteração (PTI).
+- [test-state-report.md](disciplina/test-state-report.md) — estado atual da suíte e histórico de falhas.
 - [environments.md](environments.md) — ambientes local, Preview e Produção, e regras dos testes.
 - [sonarqube.md](sonarqube.md) — configuração do SonarQube e explicação dos painéis.

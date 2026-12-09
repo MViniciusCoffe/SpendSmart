@@ -3,7 +3,7 @@
 > Relatório da T4 versionado aqui no projeto a pedido do Marcus. Versão original no fork da
 > disciplina:
 > [softwaretesting/20262/tarefas/Jose-Samuel-Lima/tarefa04.md](https://github.com/Jose-Samuel-Lima/bsi-tasks/blob/task/607-ci-cd/softwaretesting/20262/tarefas/Jose-Samuel-Lima/tarefa04.md).
-> A continuação da P5 está em [relatorio-ci-cd.md](./relatorio-ci-cd.md).
+> A continuação da P5 está em [relatorio-ci-cd.md](relatorio-ci-cd.md).
 
 ## Identificação
 

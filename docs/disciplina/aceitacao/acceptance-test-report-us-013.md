@@ -6,8 +6,8 @@
 > `src/services/`. O estado atual está no `README.md`.
 
 Relatório de QA dos Testes de Aceitação (Testes de Sistema) da **US-013 — Registrar despesa**,
-implementada por Marcus Vinícius, conforme o [plano da Iteração 2](iteration-plan.md) e os casos
-CT13.01–CT13.05 de [test-plan-iterations.md](test-plan-iterations.md).
+implementada por Marcus Vinícius, conforme o [plano da Iteração 2](../iteracoes/iteration-plan.md) e os casos
+CT13.01–CT13.05 de [test-plan-iterations.md](../iteracoes/test-plan-iterations.md).
 
 > Este relatório foi produzido como a **atividade de QA da Tarefa 03** (papel de QA do projeto),
 > executado sobre a **branch de trabalho do desenvolvedor** (`task/497`, PR #45) e **retestado na
@@ -82,7 +82,7 @@ Tela: `pages/gastosPage.js` · Service: `services/transactionService.js`
 | CT13.02 | Valor vazio ou negativo             | Cliente bloqueia envio sem valor positivo; o banco rejeita `amount <= 0` pela constraint `transactions_amount_positive`. **Ressalva crítica**: a máscara rejeita vírgula (BUG-03/#32).                               |        | `pages/gastosPage.js:18-20, 179-184, 267`; teste CT13.02; BUG-03 (#32)                                              |
 | CT13.03 | Detalhe preenchido (regressão #21)  | **Corrigido na base da branch:** a UI lê `data_ocorrencia` e `metodo_pagamento`, que coincidem com o DTO do service. Evidência de persistência no teste de integração; execução final em navegador pendente.         |        | `pages/gastosPage.js:318, 324` ↔ `services/transactionService.js:9, 11`; teste CT13.03                              |
 | CT13.04 | Formatação monetária                | Valor persistido com precisão decimal correta (`1234.5` → `1234.50`); formatação `pt-BR`/`BRL` na listagem e no dashboard por inspeção.                                                                              |        | Teste CT13.04; `pages/gastosPage.js:119-129`; `docs/database-schema.md`                                             |
-| CT13.05 | Coerência categoria/transação       | **Invariante não existe:** o banco aceita despesa vinculada a categoria de receita (não há constraint cruzando `transactions.type` com `categories.type`). Defeito conhecido do plano (`test-plan.md` §6).           |        | `tests/integration/db.js` (DDL); `docs/test-plan-iterations.md:192`                                                 |
+| CT13.05 | Coerência categoria/transação       | **Invariante não existe:** o banco aceita despesa vinculada a categoria de receita (não há constraint cruzando `transactions.type` com `categories.type`). Defeito conhecido do plano (`test-plan.md` §6).           |        | `tests/integration/db.js` (DDL); `docs/disciplina/iteracoes/test-plan-iterations.md:192`                            |
 
 **Caso de regressão:** CT13.03 é a regressão da issue #21. No estado testado, os campos da UI e do
 DTO **estão alinhados** — o defeito não se reproduz mais na base da branch. Falta apenas a

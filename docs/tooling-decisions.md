@@ -948,7 +948,7 @@ o projeto passar a ter mais de um aprovador disponível para o environment.
 
 **Decisão (2026-11-07, P3).** `@playwright/test` 1.64.1 e `@axe-core/playwright` 4.14.0, fixados sem
 `^`. A comparação com Selenium e Cypress está no
-[relatório da P3](relatorio-testes-sistema-ia.md) §1.
+[relatório da P3](disciplina/p3/relatorio-testes-sistema-ia.md) §1.
 
 - **Specs em `tests/e2e/*.spec.js`**, fora do Jest: os projects do Jest procuram `*.test.js` em
   outras pastas, e os dois runners não se enxergam.

@@ -178,7 +178,7 @@ Corrigidos e fechados (histórico em [`CHANGELOG.md`](CHANGELOG.md)):
   transação sem `aria-invalid` nem ligação com o campo; valor `250` em vez de `250,00` na edição de
   transação. Testes: `tests/regression/authcontext-loading-race.test.js`,
   `tests/regression/amount-edit-format.test.js` e `tests/e2e/us-003-perfil.spec.js`. Relatório:
-  [`docs/acceptance-test-report-use-cases.md`](docs/acceptance-test-report-use-cases.md).
+  [`docs/disciplina/aceitacao/acceptance-test-report-use-cases.md`](docs/disciplina/aceitacao/acceptance-test-report-use-cases.md).
 - **PR #96** (#75): a chave de serviço saiu da aplicação. O perfil nasce do trigger
   `on_auth_user_created` na mesma transação do cadastro (falha no perfil não deixa conta no Auth,
   #25) e a exclusão de conta usa a RPC `delete_own_account()` pelo `profileService`.
@@ -214,44 +214,44 @@ arquivos abaixo, em Markdown.
 
 ### Requisitos e testes
 
-| Documento                                                             | Conteúdo                                                                               |
-| :-------------------------------------------------------------------- | :------------------------------------------------------------------------------------- |
-| [Documento de Visão](docs/vision.md)                                  | Escopo, personas, RF01-RF16, RNF01-RNF07, riscos e equipe                              |
-| [User Stories](docs/user-stories.md)                                  | `US-001` a `US-016`, derivadas de RF01 a RF16, com critérios de aceitação              |
-| [Plano de testes](docs/test-plan.md)                                  | Níveis de teste, 10 casos de integração, matriz US/RF, riscos, papéis                  |
-| [Plano de teste das iterações 1, 2 e 3](docs/test-plan-iterations.md) | 31 casos de teste com passos, dados de entrada, resultado esperado e sintaxe Gherkin   |
-| [Relatório da P3](docs/relatorio-testes-sistema-ia.md)                | E2E (Playwright), teste instrumental por IA, auditoria de usabilidade e acessibilidade |
-| [Testes de mutação](docs/mutation-testing.md)                         | Stryker em `services/`: score 97,12%, evolução por rodada e mutantes aceitos           |
-| [Estado atual dos testes](docs/test-state-report.md)                  | Registro histórico do diagnóstico inicial dos testes (estado atual: seção acima)       |
+| Documento                                                                                  | Conteúdo                                                                               |
+| :----------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------- |
+| [Documento de Visão](docs/vision.md)                                                       | Escopo, personas, RF01-RF16, RNF01-RNF07, riscos e equipe                              |
+| [User Stories](docs/user-stories.md)                                                       | `US-001` a `US-016`, derivadas de RF01 a RF16, com critérios de aceitação              |
+| [Plano de testes](docs/test-plan.md)                                                       | Níveis de teste, 10 casos de integração, matriz US/RF, riscos, papéis                  |
+| [Plano de teste das iterações 1, 2 e 3](docs/disciplina/iteracoes/test-plan-iterations.md) | 31 casos de teste com passos, dados de entrada, resultado esperado e sintaxe Gherkin   |
+| [Relatório da P3](docs/disciplina/p3/relatorio-testes-sistema-ia.md)                       | E2E (Playwright), teste instrumental por IA, auditoria de usabilidade e acessibilidade |
+| [Testes de mutação](docs/mutation-testing.md)                                              | Stryker em `services/`: score 97,12%, evolução por rodada e mutantes aceitos           |
+| [Estado atual dos testes](docs/disciplina/test-state-report.md)                            | Registro histórico do diagnóstico inicial dos testes (estado atual: seção acima)       |
 
 ### Planejamento de iterações
 
-| Documento                                    | Conteúdo                                                             |
-| :------------------------------------------- | :------------------------------------------------------------------- |
-| [Plano de iterações](docs/iteration-plan.md) | 6 iterações no semestre, com distribuição de US por membro e período |
-| [Plano da iteração 1](docs/iteration-1.md)   | Tarefas detalhadas, cronograma e critérios de entrada/saída (I1)     |
+| Documento                                                         | Conteúdo                                                             |
+| :---------------------------------------------------------------- | :------------------------------------------------------------------- |
+| [Plano de iterações](docs/disciplina/iteracoes/iteration-plan.md) | 6 iterações no semestre, com distribuição de US por membro e período |
+| [Plano da iteração 1](docs/disciplina/iteracoes/iteration-1.md)   | Tarefas detalhadas, cronograma e critérios de entrada/saída (I1)     |
 
 ### Arquitetura e dados
 
-| Documento                                             | Conteúdo                                                                       |
-| :---------------------------------------------------- | :----------------------------------------------------------------------------- |
-| [Convenções de código](docs/code-conventions.md)      | Services, páginas, CSP, rotas de API e o que o `check:agents` bloqueia         |
-| [Esquema do banco](docs/database-schema.md)           | Tabelas, constraints, índices, 3FN, RLS, privilégios, limites conhecidos       |
-| [Opções de arquitetura](docs/architecture-options.md) | ADR de 2026-09-22: as opções avaliadas e a adotada                             |
-| [Migrações futuras](docs/future-migrations.md)        | Propostas em SQL para `profiles` em inglês, `updated_at` e coerência de `type` |
-| [Infraestrutura local](docs/local-infrastructure.md)  | Docker Compose, comandos e o que o Postgres local não valida                   |
+| Documento                                                 | Conteúdo                                                                       |
+| :-------------------------------------------------------- | :----------------------------------------------------------------------------- |
+| [Convenções de código](docs/code-conventions.md)          | Services, páginas, CSP, rotas de API e o que o `check:agents` bloqueia         |
+| [Esquema do banco](docs/database-schema.md)               | Tabelas, constraints, índices, 3FN, RLS, privilégios, limites conhecidos       |
+| [Opções de arquitetura](docs/architecture-options.md)     | ADR de 2026-09-22: as opções avaliadas e a adotada                             |
+| [Migrações futuras](docs/disciplina/future-migrations.md) | Propostas em SQL para `profiles` em inglês, `updated_at` e coerência de `type` |
+| [Infraestrutura local](docs/local-infrastructure.md)      | Docker Compose, comandos e o que o Postgres local não valida                   |
 
 ### Operação
 
-| Documento                                                   | Conteúdo                                                                      |
-| :---------------------------------------------------------- | :---------------------------------------------------------------------------- |
-| [Manual de execução](docs/execution-manual.md)              | Instalação, configuração, execução da aplicação e de todas as suítes de teste |
-| [Ambientes](docs/environments.md)                           | Matriz de ambientes, variáveis, o problema do `npm run dev`                   |
-| [SonarQube](docs/sonarqube.md)                              | Análise estática no LABENS: escopo medido, cobertura, resultado e pendências  |
-| [Política de segurança](SECURITY.md)                        | Como reportar vulnerabilidade (reporte privado do GitHub) e o escopo          |
-| [Decisões de ferramenta](docs/tooling-decisions.md)         | Por que cada versão foi escolhida: ESLint 9, Jest, Husky, escopo do Sonar     |
-| [Relatório de DevOps (T4)](docs/devops/relatorio-devops.md) | T4: fundamentação, CI/CD, Quality Gate e smoke test                           |
-| [Relatório de CI/CD (P5)](docs/devops/relatorio-ci-cd.md)   | P5: arquitetura da esteira, Quality Gate, ambientes e evidências              |
+| Documento                                                              | Conteúdo                                                                      |
+| :--------------------------------------------------------------------- | :---------------------------------------------------------------------------- |
+| [Manual de execução](docs/execution-manual.md)                         | Instalação, configuração, execução da aplicação e de todas as suítes de teste |
+| [Ambientes](docs/environments.md)                                      | Matriz de ambientes, variáveis, o problema do `npm run dev`                   |
+| [SonarQube](docs/sonarqube.md)                                         | Análise estática no LABENS: escopo medido, cobertura, resultado e pendências  |
+| [Política de segurança](SECURITY.md)                                   | Como reportar vulnerabilidade (reporte privado do GitHub) e o escopo          |
+| [Decisões de ferramenta](docs/tooling-decisions.md)                    | Por que cada versão foi escolhida: ESLint 9, Jest, Husky, escopo do Sonar     |
+| [Relatório de DevOps (T4)](docs/disciplina/devops/relatorio-devops.md) | T4: fundamentação, CI/CD, Quality Gate e smoke test                           |
+| [Relatório de CI/CD (P5)](docs/disciplina/devops/relatorio-ci-cd.md)   | P5: arquitetura da esteira, Quality Gate, ambientes e evidências              |
 
 ### CI/CD e implantação (P5)
 
@@ -263,9 +263,9 @@ arquivos abaixo, em Markdown.
 - **Issues:** [projeto #107](https://github.com/MViniciusCoffe/SpendSmart/issues/107) e [disciplina #609](https://github.com/tacianosilva/bsi-tasks/issues/609)
 - **PRs de entrega:** [#108](https://github.com/MViniciusCoffe/SpendSmart/pull/108) e [#2](https://github.com/Jose-Samuel-Lima/bsi-tasks/pull/2)
 
-Os detalhamentos estão em [docs/devops/](docs/devops/):
-[relatório de DevOps](docs/devops/relatorio-devops.md) (T4) e
-[relatório de CI/CD](docs/devops/relatorio-ci-cd.md) (P5).
+Os detalhamentos estão em [docs/disciplina/devops/](docs/disciplina/devops):
+[relatório de DevOps](docs/disciplina/devops/relatorio-devops.md) (T4) e
+[relatório de CI/CD](docs/disciplina/devops/relatorio-ci-cd.md) (P5).
 
 ## Scripts principais
 
