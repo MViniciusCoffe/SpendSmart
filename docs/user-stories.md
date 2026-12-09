@@ -229,6 +229,7 @@ Funcionalidade: US-006 — Criar categoria
 | CA-007.01 | Dado um usuário com categorias, quando abro a tela, então somente as categorias dele aparecem              |
 | CA-007.02 | Dado um usuário sem categorias, quando abro a tela, então a interface informa que não há registros         |
 | CA-007.03 | Dado as categorias carregadas, quando as exibo, então o tipo aparece traduzido para "receita" ou "despesa" |
+| CA-007.04 | Dado uma conta nova, quando abro a tela, então já existem "Receitas gerais" e "Despesas gerais"            |
 
 > A listagem filtra por `user_id` da sessão no próprio `categoryService` (além do RLS) e a tela
 > exibe estado vazio quando não há registros — CA-007.01 e CA-007.02 atendidos na Iteração 2.
@@ -250,6 +251,7 @@ Funcionalidade: US-007 — Listar categorias
 
   Cenário: CA-007.02 — Estado vazio informado ao usuário
     Dado que não tenho nenhuma categoria cadastrada
+    # Uma conta nova já tem as categorias padrão (CA-007.04): fica sem nenhuma ao excluir as duas
     Quando abro a tela "Categorias"
     Então a interface informa que não há registros
     E sugere a criação da primeira categoria
@@ -258,6 +260,12 @@ Funcionalidade: US-007 — Listar categorias
     Dado que tenho uma categoria do tipo "income" e outra do tipo "expense" no banco
     Quando a listagem é exibida
     Então os tipos aparecem traduzidos como "receita" e "despesa"
+
+  Cenário: CA-007.04 — Conta nova com categorias padrão
+    Dado que acabei de criar a minha conta
+    Quando abro a tela "Categorias"
+    Então já existem "Receitas gerais" e "Despesas gerais"
+    E posso editá-las e excluí-las como qualquer outra categoria
 ```
 
 ---

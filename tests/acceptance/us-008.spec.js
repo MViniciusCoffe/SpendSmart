@@ -1,4 +1,4 @@
-// US-008 — Alterar categoria.
+// US-008 — Alterar categoria. A conta nova já tem as duas categorias padrão (#116).
 const { test, expect } = require("@playwright/test")
 const { contaDaSpec, criarCategoria, criarTransacao, irPara, toast } = require("./support/demo")
 
@@ -22,9 +22,10 @@ test("CA-008.01 — o nome alterado é gravado", async ({ page }) => {
 
   await page.reload()
   await page.getByRole("tab", { name: "Editar" }).click()
+  // Com as duas categorias padrão da conta nova (#116)
   await expect(
     page.getByLabel("Selecionar Categoria").locator("option:not([disabled])")
-  ).toHaveText(["Cinema", "Lazer e Cultura"])
+  ).toHaveText(["Cinema", "Despesas gerais", "Lazer e Cultura", "Receitas gerais"])
 })
 
 test("CA-008.02 — renomear para o nome de outra categoria do mesmo tipo é recusado", async ({

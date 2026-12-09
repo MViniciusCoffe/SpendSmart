@@ -124,6 +124,18 @@ export async function cleanupTestData(userIds) {
   }
 }
 
+// Toda conta nasce com "Receitas gerais" e "Despesas gerais" pelo trigger de cadastro (#116).
+// Apaga as duas (DELETE físico, só no banco de teste) para o teste controlar a lista inteira
+export async function removeDefaultCategories(userIds) {
+  const admin = getAdminClient()
+  const { error } = await admin
+    .from("categories")
+    .delete()
+    .in("user_id", userIds)
+    .in("name", ["Receitas gerais", "Despesas gerais"])
+  if (error) throw error
+}
+
 export async function getCategoriesByUser(userId) {
   const admin = getAdminClient()
   const { data, error } = await admin.from("categories").select("*").eq("user_id", userId)
