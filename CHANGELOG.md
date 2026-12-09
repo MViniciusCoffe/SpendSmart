@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.7.1](https://github.com/MViniciusCoffe/SpendSmart/compare/v0.7.0...v0.7.1) (2026-12-09)
+
+
+### Documentação
+
+* aponta os comentários do deploy.yml para o deploy.md ([b59c23e](https://github.com/MViniciusCoffe/SpendSmart/commit/b59c23e17d7e9f816820922395f291308fc2316f))
+* arquiva as entregas da disciplina em docs/disciplina ([334201d](https://github.com/MViniciusCoffe/SpendSmart/commit/334201d0e3c4a7e5eddf8583a47aeb971e7ccaf0))
+* atualiza a arquitetura, o banco e as convenções ao código atual ([f4718a9](https://github.com/MViniciusCoffe/SpendSmart/commit/f4718a9541266498940aa00c57fd408529db9721))
+* diagrama entidade-relacionamento do banco com as chaves e a FK composta ([69d384c](https://github.com/MViniciusCoffe/SpendSmart/commit/69d384c0f525be171f0affaef675cc7375c9ada6))
+* diagramas C4 de contexto e containers na arquitetura ([98b826c](https://github.com/MViniciusCoffe/SpendSmart/commit/98b826c9b279d3c5602e3f23ae5c248434a820ae))
+* fluxo do deploy em diagrama no deploy.md ([f31d151](https://github.com/MViniciusCoffe/SpendSmart/commit/f31d151ae05d500ab023cbce7406090796cee6ca))
+* funde os guias de execução, ambientes e deploy em docs/desenvolvimento ([cf42ff9](https://github.com/MViniciusCoffe/SpendSmart/commit/cf42ff9110d4556dbbda64288152de9c74e74caa))
+* limpa o log de decisões e reduz o sonarqube.md aos motivos ([8451135](https://github.com/MViniciusCoffe/SpendSmart/commit/84511358f63c6d2d3305a82a2c98be1ea5c75719))
+* organiza os documentos vivos em pastas por assunto ([2e0b106](https://github.com/MViniciusCoffe/SpendSmart/commit/2e0b106716689ece3ef418de706f05c9b705c626))
+* reduz o README a porta de entrada e cria o índice de docs/ ([f86f8a9](https://github.com/MViniciusCoffe/SpendSmart/commit/f86f8a95575506d83b04789e1087a6c86c52ffcc))
+* reescreve a visão do produto e tira o status das user stories ([018c126](https://github.com/MViniciusCoffe/SpendSmart/commit/018c126498312e8d4312b7dd03757b5fb3f84f7d))
+* reescreve o plano de testes como estratégia e separa a carga ([ada9572](https://github.com/MViniciusCoffe/SpendSmart/commit/ada9572b2a2347c3321f91c0b226b3d4ca99f14d))
+* reorganiza a documentação por assunto, sem dados voláteis ([7532bc2](https://github.com/MViniciusCoffe/SpendSmart/commit/7532bc2abca9f472d898aa265af23b8ea261ae38))
+* separa o log de decisões em um arquivo por decisão ([cf88870](https://github.com/MViniciusCoffe/SpendSmart/commit/cf8887099430e15b1e24e0f3ff1eff252eda2c6b))
+* troca o "reavaliar nunca" por condições reais nas decisões ([e303eb7](https://github.com/MViniciusCoffe/SpendSmart/commit/e303eb730a91cd68e1e1c50c259053662ef753d2))
+
 ## [0.7.0](https://github.com/MViniciusCoffe/SpendSmart/compare/v0.6.0...v0.7.0) (2026-12-09)
 
 
