@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.0](https://github.com/MViniciusCoffe/SpendSmart/compare/v0.6.0...v0.7.0) (2026-12-09)
+
+
+### Funcionalidades
+
+* categorias padrão para cada conta, inclusive as existentes ([#116](https://github.com/MViniciusCoffe/SpendSmart/issues/116)) ([0bb0b91](https://github.com/MViniciusCoffe/SpendSmart/commit/0bb0b91c855a61140767a72d2d453b846e8d5256))
+
+
+### Documentação
+
+* registra a [#128](https://github.com/MViniciusCoffe/SpendSmart/issues/128) nos defeitos conhecidos do README ([665ffc9](https://github.com/MViniciusCoffe/SpendSmart/commit/665ffc952541e125e433865c7066e5b2c072c4e9))
+
 ## [0.6.0](https://github.com/MViniciusCoffe/SpendSmart/compare/v0.5.4...v0.6.0) (2026-12-08)
 
 
