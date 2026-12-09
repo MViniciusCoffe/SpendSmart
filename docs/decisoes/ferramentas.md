@@ -1,15 +1,12 @@
 # Log de decisões de ferramenta
 
-Registro das decisões de ferramenta do SpendSmart, com o motivo de cada uma. A ideia é que uma
-pessoa — ou um agente — que chegue depois não precise redescobrir por tentativa e erro por que o
-projeto está configurado assim.
+Registro das decisões de ferramenta do SpendSmart, com o motivo de cada uma, para quem chegar depois
+não precisar redescobrir por tentativa e erro por que o projeto está configurado assim.
 
-Cada entrada tem quatro partes: a decisão, o motivo, a alternativa que foi descartada e a condição
-para rever. Onde a decisão veio de um problema concreto, o erro original está citado.
-
-Nomes de arquivo em inglês, conteúdo em português. A ausência de acentos neste arquivo **não é uma
-convenção adotada** — é resíduo de geração automática que não foi revisado. Os demais documentos
-devem seguir a mesma forma até que a correção seja feita de propósito.
+Cada entrada tem a decisão, o motivo, a alternativa descartada e a condição para rever. As datas
+dizem quando a decisão foi tomada. **Os números são estáveis** (código e documentos citam "§31"):
+uma decisão substituída fica com uma linha apontando para a que a substituiu, e o texto original
+continua na tag [`disciplina-2026`](https://github.com/MViniciusCoffe/SpendSmart/blob/disciplina-2026/docs/tooling-decisions.md).
 
 ---
 
@@ -87,13 +84,12 @@ arquivo foi renomeado para `jest.babel.config.js`; com o `.next` limpo, a compil
 **Por que.** Se o teste padrão depender de um container, três coisas quebram: quem acabou de clonar
 o repositório não roda um teste sem instalar e abrir o Docker Desktop; o job de CI precisa subir
 containers fora do mecanismo suportado, o que é mais lento e falha mais; e um teste de integração
-quebrado derruba também os testes de unidade, que não têm relação com ele. No GitHub Actions o
-Postgres entra como _service container_, que é a forma suportada e dispensa daemon.
+quebrado derruba também os testes de unidade, que não têm relação com ele. No CI, o Supabase local
+sobe só no job que precisa dele (`rls + e2e`).
 
 **Alternativa rejeitada.** Um único `npm test` que sobe o compose.
 
-**Reavaliar quando.** A integração passar a ser rápida e obrigatória para todo commit. Até lá,
-`test:unit` no push e `test:integration` no job próprio.
+**Reavaliar quando.** A integração passar a ser rápida e obrigatória para todo commit.
 
 ---
 
@@ -130,8 +126,8 @@ número real.
 **Alternativa rejeitada.** Começar com um piso arbitrário, tipo 80%. Ninguém sabe ainda o quanto do
 `services/` é alcançável por teste de unidade sem mockar demais.
 
-**Reavaliar quando.** Após a suíte de unidade estar completa. Até lá, `docs/test-evidence.md`
-reporta o número e não reprova ninguém.
+**Reavaliar quando.** A cobertura de `src/services/` cair sem ninguém perceber. Hoje ela é 100% e o
+Quality Gate do SonarQube, que mede essa cobertura, já bloqueia o merge (§19).
 
 ---
 
@@ -318,7 +314,7 @@ incompatíveis por declaração.
 
 As duas versões **coexistem e funcionam**. O `npm` aninha a 7 onde o Jest precisa dela
 (`node_modules/@jest/transform/node_modules/@babel/core@7.29.7`) e mantém a 8 na raiz, que é a que
-o `preset-env` resolve. Os 65 testes passam com essa configuração, então não há defeito, é apenas
+o `preset-env` resolve. Os testes passam com essa configuração, então não há defeito, é apenas
 declaração conflitante.
 
 A causa é externa: o Jest 30 ainda não suporta Babel 8, e o plugin de sintaxe ainda declara peer
@@ -356,33 +352,7 @@ termina com código 0 e `found 0 vulnerabilities`.
 
 ## 14. A Vercel faz o deploy, o GitHub Actions só verifica
 
-**Decisão.** Não há `vercel.json` no repositório. O deploy é configurado no painel da Vercel, e o
-GitHub Actions não participa do deploy.
-
-**Por que.** Vale registrar porque os dois nomes se confundem. A Vercel **não usa GitHub Actions**.
-O que aparece no repositório GitHub depois de um push são _checks_ — o resultado do build da Vercel
-reportado no GitHub — e não arquivos de workflow. Os três arquivos em `.github/workflows/`,
-`test.yml`, `lint.yml` e `sonar.yml`, são do GitHub Actions e existem para verificar qualidade antes do deploy.
-
-Não há `vercel.json` porque a configuração está no painel, e a configuração padrão da Vercel para
-Next.js já detecta o framework e o build command. Um arquivo só seria necessário para algo que o
-padrão não faz: `headers`, `rewrites`, `redirects`, ou uma função serverless. Nada disso existe no
-projeto hoje.
-
-A separação de ambientes é feita pelo nome da branch, de forma implícita: `main` vira Production, e
-qualquer outra branch vira Preview com URL própria.
-
-**Alternativa rejeitada.** `vercel.json` com o build command explícito, só para tornar o
-deploy legível no repositório. Rejeitada porque duplica a configuração do painel em dois lugares,
-que é o modo clássico de divergirem.
-
-**Reavaliar quando.** Surgir necessidade de `headers`, `rewrites` ou `redirects`. Até lá, o painel
-é a fonte e o repositório fica limpo. Se a configuração do painel passar a ser relevante para
-alguém que só tem acesso ao repositório, aí então vale exportar um `vercel.json`.
-
-O que a Vercel **não** resolve está documentado em
-[ambientes.md](../desenvolvimento/ambientes.md): Production, Preview e desenvolvimento local apontam para o
-mesmo projeto Supabase provisório, e o mesmo `SUPABASE_SERVICE_ROLE_KEY` vale para os três.
+> **Substituída pela entrada 29 (deploy de produção pelo `deploy.yml`, com `vercel.json`).** Texto original na tag `disciplina-2026`.
 
 ---
 
@@ -613,188 +583,48 @@ risco de corrupção, Preview deployments com acesso de serviço ao banco real.
 
 ## 22. Scripts de desenvolvimento reorganizados
 
-> **Substituída pela entrada 28** (2026-11-04). Mantida como registro histórico.
-
-**Decisão.** Scripts `npm` organizados em dois mundos separados, com `dev` como comando principal.
-
-| Mundo               | Scripts                                                                        | Variáveis          | Uso             |
-| ------------------- | ------------------------------------------------------------------------------ | ------------------ | --------------- |
-| **Supabase CLI**    | `dev`, `infra:up`, `infra:down`, `infra:reset`, `infra:studio`, `infra:status` | `.env.local`       | Padrão          |
-| **Docker Compose**  | `services:up`, `services:down`, `migrations:up`, `migrations:down`             | `.env.development` | Fallback        |
-| **Supabase remoto** | `migrations:supabase:up`                                                       | `.env.development` | Deploy/produção |
-
-**Decisões de design:**
-
-1. **`dev` = `concurrently infra:up + next:dev`** — comando único para desenvolvimento diário.
-2. **`infra:*` prefixo** — agrupa comandos de infraestrutura Supabase CLI.
-3. **`services:*` prefixo** — mantido para Docker Compose legado (fallback).
-4. **`migrations:*` com `--envPath` explícito** — evita ambiguidade de qual `.env` usar.
-5. **`run-services.js` removido** — era o antigo `dev`, aplicava migrations no banco remoto.
-6. **`wait-for-postgres.js` mantido** — só para fluxo Docker Compose (`services:wait:database`).
-
-**Por que `concurrently` para `dev`.** Sobe infra e Next.js em paralelo, com logs coloridos e
-shutdown coordenado (SIGINT derruba ambos). Melhor que script customizado `run-services.js`.
-
-**Reavaliar quando.** `concurrently` tiver breaking changes, ou surgir alternativa nativa no npm.
+> **Substituída pela entrada 28.** Texto original na tag `disciplina-2026`.
 
 ---
 
 ## 23. Testes organizados por escopo
 
-**Decisão.** Três níveis de teste com scripts explícitos:
+**Decisão.** Um script por nível (`test`, `test:integration`, `test:integration:supabase`,
+`test:regression`, `test:e2e`), e não um `npm test` que roda tudo. A integração roda com
+`--runInBand`.
 
-| Nível                     | Script                           | Alvo                                      | Infra necessária    |
-| ------------------------- | -------------------------------- | ----------------------------------------- | ------------------- |
-| **Unit**                  | `npm test`                       | `tests/unit/` (73 testes)                 | Nenhuma (mocks)     |
-| **Integração pg-mem**     | `npm run test:integration`       | `tests/integration/postgres/` (28 testes) | Nenhuma (in-memory) |
-| **Integração banco real** | `npm run test:integration:local` | Mesmo caminho, com `TEST_DATABASE_URL`    | `supabase start`    |
-| **Regressão**             | Incluso em `test:all`            | `tests/regression/` (8 testes)            | Nenhuma (mocks)     |
-| **Todos**                 | `npm run test:all`               | Unit + Integração + Regressão             | pg-mem              |
+**Por que.** Cada nível precisa de uma infraestrutura diferente (nenhuma, pg-mem, Supabase local,
+navegador), e um nível quebrado não deve derrubar os outros. O `--runInBand` evita que dois arquivos
+de integração disputem o mesmo banco.
 
-**Decisões de design:**
-
-1. **`--runInBand`** nos testes de integração — evita conflitos de conexão/estado no banco compartilhado.
-2. **`test:integration:local`** usa mesmo caminho que `test:integration` mas requer `TEST_DATABASE_URL` — mesmo código, infra diferente.
-3. **Sem watch em integração** — lento (recriar banco/estado). Watch só em unit (`npm run test:watch`).
-4. **`test:integration:local` não roda no CI** — precisa `supabase start` que não roda em GitHub Actions padrão. Roda localmente.
-
-**Por que não watch em integração.** Recria banco/estado a cada mudança — lento (segundos vs milissegundos).
-
-**Reavaliar quando.** Supabase CLI rodar em CI (GitHub Actions service containers) — aí `test:integration:local` pode entrar no pipeline.
+**Alternativa rejeitada.** Um único comando com todos os níveis: obrigaria a subir o Supabase para
+rodar um teste de unidade.
 
 ---
 
 ## 24. `.env.local` como padrão de desenvolvimento
 
-> **Substituída pela entrada 28** (2026-11-04). Mantida como registro histórico.
-
-**Decisão.** `.env.local` (Supabase CLI) tem prioridade sobre `.env.development` (Docker Compose) no Next.js.
-
-**Por que.** Next.js carrega `.env.local` com prioridade máxima. Permite:
-
-- Desenvolvedor roda `supabase start` → copia chaves para `.env.local` → `npm run dev` funciona.
-- `.env.development` continua apontando pro remoto (para `migrations:supabase:up` e Preview).
-- Zero conflito entre ambientes.
-
-**Arquivos versionados:**
-
-- `.env.local.example` — template com placeholders
-- `.env.development.example` — template Docker Compose
-- Não há `.env.supabase`: o conteúdo seria igual ao do `.env.development`, então
-  `migrations:supabase:up` lê o `.env.development`.
-
-**Reavaliar quando.** Next.js mudar prioridade de arquivos `.env` (improvável).
+> **Substituída pela entrada 28.** Texto original na tag `disciplina-2026`.
 
 ---
 
 ## 25. Migrations em SQL para Supabase CLI
 
-> **Substituída pela entrada 28** (2026-11-04). Mantida como registro histórico.
-
-**Decisão.** Migrations novas usam formato `.sql` (padrão Supabase CLI) em vez de `.js` (node-pg-migrate).
-
-**Por que.**
-
-- O Supabase CLI (`supabase db reset`, `supabase migration up`) **só executa arquivos `.sql`** com timestamp no nome (`YYYYMMDDHHMMSS_name.sql`).
-- O `node-pg-migrate` (formato `.js`) é mantido apenas para o fluxo de deploy remoto (`migrations:supabase:up`) e para o Docker Compose fallback (`migrations:up`).
-- O `node-pg-migrate` **ignora arquivos `.sql`** — ele só processa arquivos `.js` com export `up`/`down`.
-
-**Consequências práticas:**
-
-| Ambiente                        | Comando                                       | Formato | Funciona         |
-| ------------------------------- | --------------------------------------------- | ------- | ---------------- |
-| Local (Supabase CLI)            | `supabase db reset` / `supabase migration up` | `.sql`  | ✅               |
-| Local (Docker Compose fallback) | `npm run migrations:up`                       | `.js`   | ✅               |
-| Remoto/Produção                 | `npm run migrations:supabase:up`              | `.js`   | ✅               |
-| Local (node-pg-migrate direto)  | `node-pg-migrate up`                          | `.js`   | ⚠️ Ignora `.sql` |
-
-**Risco conhecido:** Se alguém rodar `npm run migrations:up` localmente (fluxo Docker Compose), as migrations `.sql` novas **não serão aplicadas**. Isso é intencional — o fluxo recomendado local é `supabase start` + `supabase db reset` (usa `.sql`).
-
-**Migração de arquivos antigos:**
-
-| Arquivo antigo (`.js`)                                | Status                            | Substituto (`.sql`)                                            |
-| ----------------------------------------------------- | --------------------------------- | -------------------------------------------------------------- |
-| `001_create_financial_schema.js`                      | Ignorado pelo CLI (sem timestamp) | `1791833057000_create_financial_schema.sql`                    |
-| `1790304277043_add-rbac-permissions.js`               | Ignorado pelo CLI                 | Não migrado (GRANTs só valem no Supabase remoto)               |
-| `1791833057036_rename-profiles-columns-to-english.js` | Ignorado pelo CLI                 | Incorporado na migration inicial `.sql` (colunas já em inglês) |
-
-**Reavaliar quando.** Supabase CLI suportar migrations `.js` nativamente, ou unificarmos em uma única ferramenta.
-
----
-
-## 24. Estrutura `services/utils/` para utilitários compartilhados
-
-**Decisão.** Mover auxiliares de `services/` para subpasta `services/utils/`.
-
-**Estrutura final:**
-
-```
-services/
-├── authServices.js
-├── categoryService.js
-├── transactionService.js
-├── profileService.js
-└── utils/
-    ├── baseService.js      # withSession, withErrorHandling, handleSupabaseError, obterSessao, traduzirErroSupabase
-    ├── logger.js           # logger.error/warn/info (JSON, dev-only)
-    ├── mappers.js          # categoryTypeMap, transactionTypeMap, profileTypeMap
-    ├── validators.js       # 14 validadores centralizados
-    └── utils.js            # fachada de compatibilidade para validators/baseService
-```
-
-> **Atualização (2026-11-05):** `utils.js` foi removido. Nenhum arquivo de `src/` o importava, e o
-> próprio `utils.test.js` testava `validators` e `baseService` diretamente, sem importar a fachada
-> (issue #66).
-
-**Por que.** Antes, `baseService.js`, `logger.js`, `mappers.js`, `validators.js`, `utils.js` ficavam soltos em `services/`, misturados com os _domain services_ (`categoryService`, `transactionService`, etc.). Isso confundia o que é _domain logic_ vs _shared utility_.
-
-**Benefícios:**
-
-- Separação clara: _domain services_ em `services/`, _utilitários_ em `services/utils/`
-- Imports explícitos: `import { withSession } from "./utils/baseService"`
-- Fácil adicionar novos utilitários sem poluir a raiz
-
-**Alternativa rejeitada.** Manter tudo na raiz de `services/`. Funciona, mas confunde responsabilidades.
-
-**Reavaliar quando.** A pasta `utils/` crescer além de 8-10 arquivos — aí vale split por domínio (ex: `utils/db`, `utils/auth`).
+> **Substituída pela entrada 28.** Texto original na tag `disciplina-2026`.
 
 ---
 
 ## 26. Scripts de tooling unificados em `scripts/` (raiz)
 
-**Decisão.** Todos os scripts executáveis via `npm run` ficam em `scripts/` na raiz do projeto. Eliminado `infra/scripts/`.
+**Decisão.** Todo script executável pelo `npm run` fica em `scripts/` na raiz. Não existe
+`infra/scripts/`.
 
-**Estrutura final:**
+**Por que.** `infra/` é infraestrutura declarativa (o `compose.yaml`); `scripts/` é tooling imperativo
+do projeto (`dev.js`, `db-migrations.js`, `demo.js`, `load.js`, `check-agents.js`), que é a
+convenção do ecossistema Node.js.
 
-```
-scripts/
-├── check-agents.js       # Validador de regras do AGENTS.md (CI + pre-commit)
-├── dev.js                # Orquestrador principal: npm run dev
-└── wait-for-postgres.js  # Helper: npm run services:wait:database (removido na entrada 28)
-```
-
-**Por que.**
-
-1. **Separação de conceitos:**
-   - `infra/` = infraestrutura como código (declarativo: Docker Compose, config.toml, migrations SQL)
-   - `scripts/` = tooling do projeto (imperativo: comandos executáveis via npm)
-
-2. **Convenção do ecossistema Node.js:** `scripts/` na raiz é o padrão para "ferramentas do projeto" (`dev`, `lint`, `check`, helpers de CI). O `infra/scripts/` era atípico e confuso.
-
-3. **Descoberta:** `npm run` lista tudo que está em `scripts/` implicitamente. `infra/scripts/` não aparece.
-
-**O que aconteceu com `wait-for-postgres.js`** (removido na entrada 28: `services:up` passou a usar `docker compose up --wait`):
-
-- **Mantido** em `scripts/wait-for-postgres.js`
-- **Ainda útil:** É o health check do fluxo **Docker Compose fallback** (`services:wait:database` → `npm run migrations:up`)
-- **Não usado pelo `dev.js`:** O novo `dev.js` usa health check HTTP no Kong gateway (porta 54321 `/health`), não conexão direta Postgres
-- **Mantido por compatibilidade:** Permite validar constraints/índices sem Supabase CLI (issue #20 ainda aberta)
-
-**Alternativa rejeitada.** Mover tudo para `infra/scripts/` — mistura infraestrutura declarativa com tooling imperativo.
-
-**Reavaliar quando.** Surgir necessidade de scripts puramente de infraestrutura (ex: backup, rotate keys) — criar `scripts/infra/` como subpasta, não `infra/scripts/`.
-
----
+**Reavaliar quando.** Surgir script puramente de infraestrutura (backup, rotação de chave): ele entra
+em `scripts/infra/`, não em `infra/scripts/`.
 
 ---
 
@@ -1057,3 +887,34 @@ continua adiado (#33): entra quando houver um teste de componente que precise de
 
 **Reavaliar quando.** Surgirem testes de componente (aí o jsdom vira o ambiente de um project
 próprio, com a Testing Library), ou outro defeito de contexto/hook que só o React mostre.
+
+## 33. Estrutura `services/utils/` para utilitários compartilhados
+
+**Decisão.** Mover auxiliares de `services/` para subpasta `services/utils/`.
+
+**Estrutura final:**
+
+```
+services/
+├── authServices.js
+├── categoryService.js
+├── transactionService.js
+├── profileService.js
+└── utils/
+    ├── baseService.js      # withSession, withErrorHandling, handleSupabaseError, obterSessao, traduzirErroSupabase
+    ├── logger.js           # logger.error/warn/info (JSON, dev-only)
+    ├── mappers.js          # categoryTypeMap, transactionTypeMap, profileTypeMap
+    └── validators.js       # validadores centralizados
+```
+
+**Por que.** Antes, `baseService.js`, `logger.js`, `mappers.js`, `validators.js` ficavam soltos em `services/`, misturados com os _domain services_ (`categoryService`, `transactionService`, etc.). Isso confundia o que é _domain logic_ vs _shared utility_.
+
+**Benefícios:**
+
+- Separação clara: _domain services_ em `services/`, _utilitários_ em `services/utils/`
+- Imports explícitos: `import { withSession } from "./utils/baseService"`
+- Fácil adicionar novos utilitários sem poluir a raiz
+
+**Alternativa rejeitada.** Manter tudo na raiz de `services/`. Funciona, mas confunde responsabilidades.
+
+**Reavaliar quando.** A pasta `utils/` crescer além de 8-10 arquivos — aí vale split por domínio (ex: `utils/db`, `utils/auth`).
