@@ -1,5 +1,5 @@
 // Catálogo dos use cases da demonstração (npm run demo). Cada US tem uma spec com o mesmo número em
-// tests/acceptance/, e cada teste começa pelo ID do critério de docs/user-stories.md, então o
+// tests/acceptance/, e cada teste começa pelo ID do critério de docs/produto/user-stories.md, então o
 // relatório mostra exatamente o que foi verificado. `fora` lista os critérios que não rodam no
 // navegador e diz onde eles são cobertos.
 
@@ -20,7 +20,8 @@ const USE_CASES = [
     fora: [
       {
         id: "CA-002.03",
-        motivo: "A confirmação de e-mail está desligada nos três ambientes (environments.md)",
+        motivo:
+          "A confirmação de e-mail está desligada nos três ambientes (docs/desenvolvimento/ambientes.md)",
         cobertura: "tests/unit/authServices.test.js"
       },
       {

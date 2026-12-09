@@ -11,7 +11,7 @@
  *   deixaria passar o dobro do limite na virada do minuto (60 no fim de um, 60 no começo do outro).
  * - Em memória: a documentação do Next.js avisa que cada instância conta separado e zera ao
  *   reiniciar. Na Vercel, com várias instâncias, o limite vale por instância; a proteção global
- *   seria um armazenamento compartilhado ou o firewall da Vercel (docs/code-conventions.md).
+ *   seria um armazenamento compartilhado ou o firewall da Vercel (docs/arquitetura/convencoes-de-codigo.md).
  * - O IP vem do x-forwarded-for, que a Vercel sobrescreve com o IP real do cliente (o cliente não
  *   consegue falsificar). Fora da Vercel o header chega como o cliente mandou; no local isso só
  *   serve para os testes simularem IPs diferentes.

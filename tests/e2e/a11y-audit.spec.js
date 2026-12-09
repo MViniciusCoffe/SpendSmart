@@ -1,4 +1,4 @@
-// Auditoria de acessibilidade (P3, Passo 6; docs/test-plan.md §2.5) com @axe-core/playwright.
+// Auditoria de acessibilidade (P3, Passo 6; docs/testes/estrategia.md) com @axe-core/playwright.
 // Regras WCAG 2.0/2.1/2.2, níveis A e AA, nas telas do plano. O resultado completo de cada tela vai
 // anexado ao relatório HTML do Playwright e resumido em test-results/a11y-<tela>.json.
 const fs = require("fs")

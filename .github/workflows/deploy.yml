@@ -2,7 +2,7 @@ name: Deploy de produção
 
 # Issue #48: migration antes do deploy, com aprovação humana. O deploy automático da Vercel para a
 # main está desligado (vercel.json), então este workflow é o único caminho para a produção.
-# Configuração (environment, secrets, aprovadores): docs/environments.md §10.
+# Configuração (environment, secrets, aprovadores): docs/desenvolvimento/deploy.md.
 on:
   push:
     branches: [main]
@@ -30,7 +30,7 @@ jobs:
   production:
     needs: [lint, tests, sonar]
     runs-on: ubuntu-latest
-    # O environment "production" exige aprovação: é a decisão humana do `--apply` (AGENTS.md §10.3)
+    # O environment "production" exige aprovação: é a decisão humana do `--apply` (docs/desenvolvimento/deploy.md)
     environment:
       name: production
       url: https://spend-smart-lilac.vercel.app
@@ -75,8 +75,8 @@ jobs:
   # Shift-right: confere a produção depois do deploy. Só passa com 200 no /health (banco e Auth no ar)
   # e com o commit que este pipeline publicou; commit diferente quer dizer que o domínio ainda está na
   # versão antiga (ex.: depois de um Instant Rollback). Falha deixa o pipeline vermelho, sem rollback
-  # automático: as migrations já rodaram, e a volta é decisão humana (docs/environments.md).
-  # Motivos: docs/tooling-decisions.md §31.
+  # automático: as migrations já rodaram, e a volta é decisão humana (docs/desenvolvimento/deploy.md).
+  # Motivos: docs/decisoes/0031-smoke-test-no-health.md.
   smoke-test:
     needs: production
     runs-on: ubuntu-latest
