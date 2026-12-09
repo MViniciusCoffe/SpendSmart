@@ -7,7 +7,7 @@ escrita, não uma migration executável: nada aqui roda sozinho.
 > trigger proposto (#78, `20261117164421_transactions_category_type_fk.sql`). O bloqueio que impedia criar migrations — `npm run dev` aplicava
 > tudo no banco de produção — deixou de existir com a separação de ambientes (issue
 > [#20](https://github.com/MViniciusCoffe/SpendSmart/issues/20)). Uma proposta vira migration pelo
-> fluxo de [environments.md §5.2](../environments.md#52-fluxo-de-uma-mudança-de-schema).
+> fluxo de [environments.md §5.2](../desenvolvimento/ambientes.md#52-fluxo-de-uma-mudança-de-schema).
 >
 > Migrations já aplicadas não devem ser reescritas: o Supabase CLI compara só a versão, então a
 > mudança nunca chegaria aos bancos remotos.
@@ -16,7 +16,7 @@ escrita, não uma migration executável: nada aqui roda sozinho.
 
 ## Estado do schema quando este documento foi escrito
 
-> Registro histórico. O schema atual está em [database-schema.md](../database-schema.md).
+> Registro histórico. O schema atual está em [database-schema.md](../arquitetura/banco-de-dados.md).
 
 | Tabela         | Idioma das colunas de domínio                                                      | Observação         |
 | -------------- | ---------------------------------------------------------------------------------- | ------------------ |
@@ -31,7 +31,7 @@ Além disso, as três tabelas divergem em consistência:
 - `profiles` não tem `user_id`: o próprio `id` é a chave estrangeira.
 - Nenhuma tabela tem trigger de `updated_at`.
 
-As colunas de negócio estão documentadas em [database-schema.md](../database-schema.md).
+As colunas de negócio estão documentadas em [database-schema.md](../arquitetura/banco-de-dados.md).
 
 ---
 
@@ -105,7 +105,7 @@ COMMIT;
 > delete (`deleted_at`).
 
 Rastreabilidade: risco "updated_at nunca atualizado" em
-[Plano de testes](../test-plan.md#6-riscos-e-contingencias).
+[Plano de testes](../testes/plano-de-testes.md#6-riscos-e-contingencias).
 
 As três tabelas têm `updated_at` com `default current_timestamp`, mas nenhuma atualiza o valor em
 `UPDATE`. Hoje toda a coluna registra apenas o instante da inserção.
@@ -150,10 +150,10 @@ Nenhum. O trigger age no servidor; nenhuma chamada no frontend precisa mudar.
 > `(category_id, user_id, type) → categories(id, user_id, type)` com `ON UPDATE CASCADE`. A FK não
 > precisa de plpgsql, propaga a mudança de tipo e ainda impede transação na categoria de outro
 > usuário. O texto abaixo fica como registro da análise; o estado atual está em
-> [database-schema.md](../database-schema.md#publictransactions).
+> [database-schema.md](../arquitetura/banco-de-dados.md#publictransactions).
 
 Rastreabilidade: RF12 do plano de testes (IT-07) e o registro em
-[Plano de testes](../test-plan.md#6-riscos-e-contingencias).
+[Plano de testes](../testes/plano-de-testes.md#6-riscos-e-contingencias).
 
 Hoje as duas colunas aceitam `income` ou `expense` de forma independente, e o comentário em
 `1790304277000_create_financial_schema.sql` apenas informa que "a aplicação deve garantir" a coerência.
@@ -237,4 +237,4 @@ Nenhuma proposta pendente: a Proposta 3 foi resolvida pela #78.
 5. Aplicar em Produção (`--target production --apply`) depois do merge em `main`.
 
 Não há `down`: o "script reversível" de cada proposta vira uma migration nova, se for preciso
-desfazer. Fluxo completo em [environments.md §5.2](../environments.md#52-fluxo-de-uma-mudança-de-schema).
+desfazer. Fluxo completo em [environments.md §5.2](../desenvolvimento/ambientes.md#52-fluxo-de-uma-mudança-de-schema).

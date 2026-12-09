@@ -5,7 +5,7 @@ Azevedo (`@MViniciusCoffe`)
 **Disciplina:** Testes de Software, BSI/UFRN, 2026.2
 **Issue da P3:** [#83](https://github.com/MViniciusCoffe/SpendSmart/issues/83) (repositório do projeto) · [`bsi-tasks` #577](https://github.com/tacianosilva/bsi-tasks/issues/577)
 **Enunciado:** [P3.md](https://github.com/tacianosilva/bsi-tasks/blob/main/softwaretesting/20262/tarefas/P3.md)
-**Plano de testes:** [test-plan.md](../../test-plan.md) §2.3 e §2.5
+**Plano de testes:** [test-plan.md](../../testes/plano-de-testes.md) §2.3 e §2.5
 
 | Seção                                                                                                 | Passo do enunciado |
 | :---------------------------------------------------------------------------------------------------- | :----------------- |
@@ -132,17 +132,17 @@ Vercel e evita esse comportamento, que é só do modo de desenvolvimento.
 
 ### 3.2 Casos implementados e rastreabilidade com o Gherkin
 
-| Fluxo | Teste                                                                             | Cenários Gherkin (docs/user-stories.md) | Autor do script | US desenvolvida por |
-| :---- | :-------------------------------------------------------------------------------- | :-------------------------------------- | :-------------- | :------------------ |
-| ST-01 | Cadastro válido cria conta e perfil, sem erro na tela (confere o perfil no banco) | CA-001.01, CA-001.04                    | Marcus          | José (US-001)       |
-| ST-01 | E-mail já cadastrado mostra a mensagem, oferece "Entrar" e não cria outra conta   | CA-001.02                               | Marcus          | José                |
-| ST-01 | Senha curta bloqueada no cliente, **sem nenhuma chamada a `/auth/v1/signup`**     | CA-001.03                               | Marcus          | José                |
-| ST-01 | Credenciais válidas levam ao dashboard, também depois de sair                     | CA-002.01                               | Marcus          | José (US-002)       |
-| ST-01 | Senha errada e e-mail inexistente dão a mesma mensagem                            | CA-002.02                               | Marcus          | José                |
-| ST-02 | Despesa válida aparece na listagem e recalcula saídas e saldo no dashboard        | CA-013.01                               | **José**        | Marcus (US-013)     |
-| ST-02 | Valor vazio, não numérico ou negativo é bloqueado, sem POST e sem gravar          | CA-013.02                               | **José**        | Marcus              |
-| ST-02 | Detalhe da despesa abre com data e forma de pagamento preenchidas                 | CA-013.03                               | **José**        | Marcus              |
-| ST-02 | Valor `1234,5` é exibido como `R$ 1.234,50` na listagem e no dashboard            | CA-013.04                               | **José**        | Marcus              |
+| Fluxo | Teste                                                                             | Cenários Gherkin (docs/produto/user-stories.md) | Autor do script | US desenvolvida por |
+| :---- | :-------------------------------------------------------------------------------- | :---------------------------------------------- | :-------------- | :------------------ |
+| ST-01 | Cadastro válido cria conta e perfil, sem erro na tela (confere o perfil no banco) | CA-001.01, CA-001.04                            | Marcus          | José (US-001)       |
+| ST-01 | E-mail já cadastrado mostra a mensagem, oferece "Entrar" e não cria outra conta   | CA-001.02                                       | Marcus          | José                |
+| ST-01 | Senha curta bloqueada no cliente, **sem nenhuma chamada a `/auth/v1/signup`**     | CA-001.03                                       | Marcus          | José                |
+| ST-01 | Credenciais válidas levam ao dashboard, também depois de sair                     | CA-002.01                                       | Marcus          | José (US-002)       |
+| ST-01 | Senha errada e e-mail inexistente dão a mesma mensagem                            | CA-002.02                                       | Marcus          | José                |
+| ST-02 | Despesa válida aparece na listagem e recalcula saídas e saldo no dashboard        | CA-013.01                                       | **José**        | Marcus (US-013)     |
+| ST-02 | Valor vazio, não numérico ou negativo é bloqueado, sem POST e sem gravar          | CA-013.02                                       | **José**        | Marcus              |
+| ST-02 | Detalhe da despesa abre com data e forma de pagamento preenchidas                 | CA-013.03                                       | **José**        | Marcus              |
+| ST-02 | Valor `1234,5` é exibido como `R$ 1.234,50` na listagem e no dashboard            | CA-013.04                                       | **José**        | Marcus              |
 
 Cada teste cobre o caminho feliz ou uma regra de erro. A regra de dupla verificação do plano
 (ninguém testa a própria US) definiu a autoria.
@@ -214,7 +214,7 @@ fluxo. A suíte do CI usa 1 worker (padrão de `playwright.config.js`).
 `/rest/v1/transactions` e nenhuma linha no banco) em vez da restrição nativa. A validação própria é
 intencional (mensagens em português, junto do campo), então o texto do critério mudou de "o navegador
 impede o envio" para "o formulário impede o envio e indica o campo com erro", também no CA-006.02 e no
-CA-010.02, que tinham a mesma redação ([user-stories.md](../../user-stories.md)).
+CA-010.02, que tinham a mesma redação ([user-stories.md](../../produto/user-stories.md)).
 
 **Controle negativo do ST-02 (revisão do Marcus).** Cada critério recebeu um defeito proposital, um
 por vez, com o teste correspondente rodando sozinho (`--retries=0`) e o código restaurado em seguida.
@@ -259,7 +259,7 @@ em vez de comandos.
 Você é um QA Instrumental. A aplicação SpendSmart está em execução em http://localhost:3100 (build de
 produção, Supabase CLI local, só dados sintéticos). Opere o navegador passo a passo, observando a
 árvore de acessibilidade, o console e as respostas HTTP, e valide os cenários de aceitação abaixo
-(docs/user-stories.md, US-001 e US-002):
+(docs/produto/user-stories.md, US-001 e US-002):
 
 - CA-001.01 — Cadastro com dados válidos cria a conta e o perfil
 - CA-001.02 — E-mail já cadastrado mostra "E-mail já cadastrado" e não cria outra conta

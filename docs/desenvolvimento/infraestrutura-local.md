@@ -8,7 +8,7 @@ Dois modos de rodar banco local:
 | **Docker Compose** | Só PostgreSQL 16                              | ❌  | ❌   | ❌     | Opcional — constraints e índices  |
 
 > A matriz de ambientes, as variáveis e o fluxo de migrations estão em
-> [environments.md](environments.md). Este documento cobre só o que roda na máquina.
+> [environments.md](ambientes.md). Este documento cobre só o que roda na máquina.
 
 ---
 
@@ -46,7 +46,7 @@ SUPABASE_SERVICE_ROLE_KEY=sb_secret_...                  # supabase status
 
 O `scripts/dev.js` recusa iniciar se o `NEXT_PUBLIC_SUPABASE_URL` não for local. Não defina
 `TEST_DATABASE_URL` no `.env.local`: os testes de integração passariam a apagar os dados do banco
-local (ver [environments.md §6](environments.md#6-testes)).
+local (ver [environments.md §6](ambientes.md#6-testes)).
 
 ---
 
@@ -85,7 +85,7 @@ TLS).
 O guard `IF to_regclass('auth.users') IS NOT NULL` nas migrations faz o Postgres puro pular a
 parte do Supabase. Consequência: **um banco sem `auth.users` passa nos testes sem nenhuma barreira de
 isolamento.** RLS só se testa com o Supabase CLI (`npm run test:integration:supabase`). Ver
-[database-schema.md](database-schema.md#limites-conhecidos).
+[database-schema.md](../arquitetura/banco-de-dados.md#limites-conhecidos).
 
 ---
 

@@ -1,4 +1,4 @@
-# Atualização automática de dependências (issue #49). Decisões em docs/tooling-decisions.md.
+# Atualização automática de dependências (issue #49). Decisões em docs/decisoes/ferramentas.md.
 version: 2
 updates:
   - package-ecosystem: npm

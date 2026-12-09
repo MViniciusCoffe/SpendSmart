@@ -15,7 +15,7 @@ As migrações correspondentes estão em `supabase/migrations/`:
 | `20261208165458_default_categories.sql`                            | O trigger de cadastro passa a criar as categorias padrão, e um backfill as dá às contas que já existiam (#116, IT-11).            |
 
 Todas são aplicadas pelo Supabase CLI (local, Preview, Produção e o Postgres do compose); ver
-[environments.md §5](environments.md#5-migrations).
+[environments.md §5](../desenvolvimento/ambientes.md#5-migrations).
 
 > A segunda migração só tem efeito no Supabase: como `auth.users` não existe no PostgreSQL
 > local, todo o seu corpo fica dentro de um `IF` que não é satisfeito. Ver §7.
@@ -108,7 +108,7 @@ verdade é `profiles`.
 
 > `profiles` é a única tabela com colunas de domínio em português. `categories` e `transactions`
 > usam inglês. A padronização proposta está em
-> [Migrações Futuras](disciplina/future-migrations.md#proposta-1--padronizar-profiles-para-inglês).
+> [Migrações Futuras](../disciplina/future-migrations.md#proposta-1--padronizar-profiles-para-inglês).
 
 ### `public.categories`
 
@@ -339,7 +339,7 @@ Registrados aqui para que ninguém os descubra em produção:
 | O isolamento entre dois usuários é testado **apenas localmente**. | Existe `tests/integration/supabase/rls.test.js` (12 testes) que valida IT-01/IT-02 contra Supabase CLI local. Não roda no CI (issue #30). |
 | `profiles` usa português; as outras duas, inglês.                 | Inconsistência de nomenclatura. Issue [#8](https://github.com/MViniciusCoffe/SpendSmart/issues/8).                                        |
 
-As pendências acima têm script pronto em [Future Migrations](disciplina/future-migrations.md).
+As pendências acima têm script pronto em [Future Migrations](../disciplina/future-migrations.md).
 
 **Resolvido (Fase 3):**
 

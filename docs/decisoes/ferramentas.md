@@ -69,7 +69,7 @@ nunca executar um teste. Configurando o preset dentro do Jest, o Next continua n
 converte.
 
 **Alternativa rejeitada.** `babel.config.js` na raiz, que é o que o
-[plano de testes](test-plan.md) recomendava antes desta revisão. A recomendação foi corrigida.
+[plano de testes](../testes/plano-de-testes.md) recomendava antes desta revisão. A recomendação foi corrigida.
 
 **Registro de regressão.** Na refatoração do front-end um `babel.config.js` voltou à raiz, e o
 `next build` passou a imprimir `Using external babel configuration from .../babel.config.js`. O
@@ -381,7 +381,7 @@ que é o modo clássico de divergirem.
 alguém que só tem acesso ao repositório, aí então vale exportar um `vercel.json`.
 
 O que a Vercel **não** resolve está documentado em
-[environments.md](environments.md): Production, Preview e desenvolvimento local apontam para o
+[environments.md](../desenvolvimento/ambientes.md): Production, Preview e desenvolvimento local apontam para o
 mesmo projeto Supabase provisório, e o mesmo `SUPABASE_SERVICE_ROLE_KEY` vale para os três.
 
 ---
@@ -481,7 +481,7 @@ teste passa errado — que é o pior defeito que uma suíte de teste pode ter.
 O que o Gherkin resolve é comunicação, não execução: ele existe para o cliente, o produto ou o
 docente lerem e validarem sem ler código. O ganho depende inteiramente de existir essa audiência.
 
-`docs/test-plan.md` §4 já cobre a rastreabilidade US / CT / RF em tabela Markdown, que faz o mesmo
+`docs/testes/plano-de-testes.md` §4 já cobre a rastreabilidade US / CT / RF em tabela Markdown, que faz o mesmo
 papel de um feature file e é mais barata de manter num projeto com uma única pessoa escrevendo.
 
 **Alternativa rejeitada.** Gherkin em tudo. Rejeitada por duplicar a informação sem aumentar a
@@ -834,7 +834,7 @@ Produção — e o Supabase CLI aplicando as migrations `.sql` em todos eles, po
 Credenciais remotas ficam em `.env.production.remote` e `.env.preview.remote`, nomes que o Next.js
 não carrega. Não existe mais `.env.development`, `node-pg-migrate`, migration `.js` nem
 `scripts/wait-for-postgres.js`. Esta entrada substitui as entradas 22, 24 e 25. Detalhes em
-[environments.md](environments.md).
+[environments.md](../desenvolvimento/ambientes.md).
 
 **Por que.** Três defeitos verificados em 2026-11-04:
 
@@ -948,7 +948,7 @@ o projeto passar a ter mais de um aprovador disponível para o environment.
 
 **Decisão (2026-11-07, P3).** `@playwright/test` 1.64.1 e `@axe-core/playwright` 4.14.0, fixados sem
 `^`. A comparação com Selenium e Cypress está no
-[relatório da P3](disciplina/p3/relatorio-testes-sistema-ia.md) §1.
+[relatório da P3](../disciplina/p3/relatorio-testes-sistema-ia.md) §1.
 
 - **Specs em `tests/e2e/*.spec.js`**, fora do Jest: os projects do Jest procuram `*.test.js` em
   outras pastas, e os dois runners não se enxergam.
@@ -1015,7 +1015,7 @@ só daquele deploy). O `/health` devolve `commit` = `APP_COMMIT_SHA`, senão `VE
 - **Job separado**, depois do `production`: aparece como etapa própria no gráfico do pipeline e pode
   ser rodado de novo sem publicar outra vez.
 - **Falha deixa o pipeline vermelho, sem rollback automático.** A volta é manual (Instant Rollback ou
-  `vercel rollback`, em [environments.md](environments.md)). As migrations já foram aplicadas antes
+  `vercel rollback`, em [environments.md](../desenvolvimento/ambientes.md)). As migrations já foram aplicadas antes
   do deploy; voltar o código sozinho, por reflexo, deixaria a versão antiga rodando sobre o schema
   novo. A decisão de voltar é humana, como a do `--apply` das migrations.
 

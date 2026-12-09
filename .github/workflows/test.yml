@@ -56,7 +56,7 @@ jobs:
           node-version: 24
 
       # Bloqueia só por vulnerabilidade high/critical nas dependências de produção, as que vão para o
-      # navegador e para as funções da Vercel (issue #51; motivo em docs/tooling-decisions.md §29).
+      # navegador e para as funções da Vercel (issue #51; motivo em docs/decisoes/ferramentas.md §29).
       # Em 2026-11-17 o picomatch (GHSA-fc5q-39xc-vjpf, todas as versões, sem correção publicada)
       # parou todo PR, e ele só chega por ferramentas de desenvolvimento (Jest, ESLint, lint-staged).
       - name: Auditar dependências de produção

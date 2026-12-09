@@ -129,7 +129,7 @@ para um banco remoto por engano.
 As migrations são **apenas** os arquivos `supabase/migrations/<timestamp>_<nome>.sql`, aplicados
 pelo **Supabase CLI** em todos os alvos. Cada banco guarda o próprio histórico em
 `supabase_migrations.schema_migrations`. O `node-pg-migrate` e as migrations `.js` foram removidos
-em 2026-11-04 (ver [tooling-decisions.md](tooling-decisions.md), entrada 28).
+em 2026-11-04 (ver [tooling-decisions.md](../decisoes/ferramentas.md), entrada 28).
 
 | Alvo                    | Comando                                                                |
 | ----------------------- | ---------------------------------------------------------------------- |
@@ -329,7 +329,7 @@ continua fora da Vercel. Os runners do GitHub alcançam a porta 5432 (o bloqueio
 ### 10.2 Smoke test e rollback manual
 
 O `smoke-test` confere que a Produção está saudável (banco e Auth no ar) e que é a versão que o
-pipeline acabou de publicar. Motivos: [tooling-decisions.md §31](tooling-decisions.md#31-smoke-test-pós-deploy-no-health-conferindo-o-commit-publicado).
+pipeline acabou de publicar. Motivos: [tooling-decisions.md §31](../decisoes/ferramentas.md#31-smoke-test-pós-deploy-no-health-conferindo-o-commit-publicado).
 O log mostra o código HTTP, o commit e o corpo de cada tentativa.
 
 **Se falhar, o pipeline fica vermelho e nada é desfeito sozinho.** As migrations já foram aplicadas
@@ -362,7 +362,7 @@ GitHub → _Settings → Branches_ → regra da `main` (aplicada pelo `gh api` e
   novo no `deploy.yml` antes da produção.
 - **Vale também para administradores** (`enforce_admins`), sem force push nem exclusão da `main`.
 
-O Quality Gate do SonarQube é bloqueante ([sonarqube.md](sonarqube.md) §6): com o LABENS fora do ar, o
+O Quality Gate do SonarQube é bloqueante ([sonarqube.md](../decisoes/sonarqube.md) §6): com o LABENS fora do ar, o
 `sonar` falha e trava todo merge. **Saída de emergência:** um administrador desliga temporariamente a
 exigência do check `sonar` (ou o _Include administrators_) na regra, faz o merge e religa, registrando
 o motivo no PR. O deploy continua exigindo o `sonar` verde no `deploy.yml`; com o LABENS fora, a

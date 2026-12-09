@@ -1,5 +1,5 @@
 // Catálogo dos use cases da demonstração (npm run demo). Cada US tem uma spec com o mesmo número em
-// tests/acceptance/, e cada teste começa pelo ID do critério de docs/user-stories.md, então o
+// tests/acceptance/, e cada teste começa pelo ID do critério de docs/produto/user-stories.md, então o
 // relatório mostra exatamente o que foi verificado. `fora` lista os critérios que não rodam no
 // navegador e diz onde eles são cobertos.
 

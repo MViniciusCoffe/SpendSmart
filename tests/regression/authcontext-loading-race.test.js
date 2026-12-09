@@ -32,7 +32,7 @@ import { profileService } from "@/services/profileService"
 // os efeitos duas vezes, mas dependia só da ordem em que as buscas terminam.
 //
 // A testing library não é usada: o createRoot e o act do próprio React bastam para registrar cada
-// estado que o contexto publica (docs/tooling-decisions.md §32).
+// estado que o contexto publica (docs/decisoes/ferramentas.md §32).
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 

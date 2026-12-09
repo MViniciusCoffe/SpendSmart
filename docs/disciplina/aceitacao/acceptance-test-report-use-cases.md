@@ -1,6 +1,6 @@
 # Relatório de Testes de Aceitação — Revisão dos use cases (US-001 a US-016)
 
-Revisão de todos os critérios de aceitação de [user-stories.md](../../user-stories.md) no navegador, depois
+Revisão de todos os critérios de aceitação de [user-stories.md](../../produto/user-stories.md) no navegador, depois
 das entregas da T5 e da P4, para conferir se a aplicação faz o que a documentação diz. Os defeitos
 achados foram corrigidos na branch `fix/revisao-use-cases` (Seção 5).
 
@@ -99,7 +99,7 @@ rota removida.
 Sobre o UC-01: a corrida aparece no `next dev`, onde o Strict Mode roda os efeitos duas vezes, e foi
 intermitente na revalidação de 2026-11-30. No build de produção não se reproduziu, mas o defeito está
 no código e depende só da ordem em que as buscas terminam. Por isso o teste usa o React de verdade em
-jsdom e não o E2E ([tooling-decisions.md](../../tooling-decisions.md) §32).
+jsdom e não o E2E ([tooling-decisions.md](../../decisoes/ferramentas.md) §32).
 
 Em aberto: **CA-003.04**. O critério pede o aviso "sem chamar a API", o que só é possível se a tela
 pedir a senha atual. A decisão (mudar o texto ou o produto) ficou para depois.

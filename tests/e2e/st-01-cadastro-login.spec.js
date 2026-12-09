@@ -1,5 +1,5 @@
-// ST-01 — Criar conta e entrar (P3, docs/test-plan.md §2.3.1)
-// Rastreia US-001 (CA-001.01 a CA-001.04) e US-002 (CA-002.01, CA-002.02), docs/user-stories.md.
+// ST-01 — Criar conta e entrar (P3, docs/testes/plano-de-testes.md §2.3.1)
+// Rastreia US-001 (CA-001.01 a CA-001.04) e US-002 (CA-002.01, CA-002.02), docs/produto/user-stories.md.
 // Autor do script: Marcus; US-001 desenvolvida por José (regra de dupla verificação, §9).
 const { test, expect } = require("@playwright/test")
 const {

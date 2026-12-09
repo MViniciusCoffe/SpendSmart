@@ -11,7 +11,7 @@ Mutação](https://github.com/MViniciusCoffe/SpendSmart/milestone/1).
 ## 1. Por que testes de mutação
 
 A cobertura de `src/services/` já era de 100% de linhas, ramos e funções (ver
-[sonarqube.md](sonarqube.md)). Cobertura só prova que uma linha foi **executada** durante os testes,
+[sonarqube.md](../decisoes/sonarqube.md)). Cobertura só prova que uma linha foi **executada** durante os testes,
 não que algum teste **falharia** se essa linha estivesse errada.
 
 O teste de mutação mede isso. A ferramenta gera cópias do código com um defeito pequeno cada
@@ -32,16 +32,16 @@ uma regex, trocar uma condição por `true`/`false`.
 
 ## 2. Ferramenta e configuração
 
-| Item              | Valor                                                                                  |
-| :---------------- | :------------------------------------------------------------------------------------- |
-| Ferramenta        | [Stryker Mutator](https://stryker-mutator.io/) 10.1.1                                  |
-| Pacotes           | `@stryker-mutator/core`, `@stryker-mutator/jest-runner` (devDependencies)              |
-| Configuração      | [`stryker.conf.json`](../stryker.conf.json)                                            |
-| Escopo mutado     | `src/services/**/*.js` (mesmo escopo da cobertura e do SonarQube)                      |
-| Testes executados | Só o project `unit` do Jest, via [`jest.stryker.config.js`](../jest.stryker.config.js) |
-| Análise           | `coverageAnalysis: "perTest"`: cada mutante roda só os testes que cobrem a linha       |
-| Limiares          | `high: 90`, `low: 85`, `break: 85`: abaixo de 85% o comando falha (local e CI)         |
-| Relatórios        | `reports/mutation/mutation.html` e `reports/mutation/mutation.json` (fora do git)      |
+| Item              | Valor                                                                                     |
+| :---------------- | :---------------------------------------------------------------------------------------- |
+| Ferramenta        | [Stryker Mutator](https://stryker-mutator.io/) 10.1.1                                     |
+| Pacotes           | `@stryker-mutator/core`, `@stryker-mutator/jest-runner` (devDependencies)                 |
+| Configuração      | [`stryker.conf.json`](../../stryker.conf.json)                                            |
+| Escopo mutado     | `src/services/**/*.js` (mesmo escopo da cobertura e do SonarQube)                         |
+| Testes executados | Só o project `unit` do Jest, via [`jest.stryker.config.js`](../../jest.stryker.config.js) |
+| Análise           | `coverageAnalysis: "perTest"`: cada mutante roda só os testes que cobrem a linha          |
+| Limiares          | `high: 90`, `low: 85`, `break: 85`: abaixo de 85% o comando falha (local e CI)            |
+| Relatórios        | `reports/mutation/mutation.html` e `reports/mutation/mutation.json` (fora do git)         |
 
 **Por que só o project `unit`.** As suítes de integração dependem de Postgres ou da stack local do
 Supabase. Rodá-las centenas de vezes (uma por mutante) deixaria a execução lenta e instável, e os
@@ -68,7 +68,7 @@ Se o score ficar abaixo de 85% (`break`), o comando termina com erro.
 
 ### 3.1 Integração contínua
 
-O workflow [`mutation.yml`](../.github/workflows/mutation.yml) roda o Stryker no GitHub Actions:
+O workflow [`mutation.yml`](../../.github/workflows/mutation.yml) roda o Stryker no GitHub Actions:
 
 - em todo pull request que altere `src/services/`, `tests/unit/`, `tests/helpers/` ou a configuração
   do Stryker;
@@ -222,5 +222,5 @@ a formatação do log, acoplando a suíte a texto sem valor de comportamento.
 ## 8. Referências
 
 - [Stryker Mutator — documentação](https://stryker-mutator.io/docs/)
-- [Plano de testes](test-plan.md)
-- [SonarQube e cobertura](sonarqube.md)
+- [Plano de testes](plano-de-testes.md)
+- [SonarQube e cobertura](../decisoes/sonarqube.md)

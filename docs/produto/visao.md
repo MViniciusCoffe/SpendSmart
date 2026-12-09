@@ -7,7 +7,7 @@ Este documento descreve o sistema **tal como ele existe hoje**: um monolito full
 Supabase, sem servidor HTTP próprio. A versão anterior descrevia o backend Node.js/Express que foi
 removido do repositório (commit `2599ad9`) — os identificadores RF01 a RF16 e RNF01 a RNF07 foram
 preservados para manter a rastreabilidade com [user-stories.md](user-stories.md) e
-[test-plan.md](test-plan.md).
+[test-plan.md](../testes/plano-de-testes.md).
 
 ---
 
@@ -144,7 +144,7 @@ Registradas para que o teste saiba o que esperar (detalhes e issues em
 
 ## 7. Requisitos não-funcionais
 
-Os IDs e as verificações correspondentes estão detalhados em [test-plan.md](test-plan.md) §3.
+Os IDs e as verificações correspondentes estão detalhados em [test-plan.md](../testes/plano-de-testes.md) §3.
 
 | ID    | Requisito                 | Descrição                                                                                                                            |
 | :---- | :------------------------ | :----------------------------------------------------------------------------------------------------------------------------------- |
@@ -193,17 +193,17 @@ o requisito de segurança central (RNF04).
 
 A tabela é revisada ao final de cada iteração, conforme o modelo BSI.
 
-| Data       | Risco Levantado                                                                                 | Prioridade | Responsável | Status    | Providência/Solução                                                                                                                                |
-| :--------- | :---------------------------------------------------------------------------------------------- | :--------- | :---------- | :-------- | :------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 03/09/2026 | Dados sensíveis e credenciais armazenados de forma inadequada no backend legado                 | Alta       | Equipe      | Vigente   | Backend Express removido; segredos vivem em `.env*`, fora do versionamento.                                                                        |
-| 03/09/2026 | Chave JWT definida diretamente no código                                                        | Alta       | Equipe      | Resolvido | Risco encerrado com a remoção do backend JWT; autenticação agora é do Supabase Auth.                                                               |
-| 06/10/2026 | RLS nunca validado: o isolamento entre usuários não foi exercitado em ambiente algum            | Alta       | Marcus      | Mitigado  | `tests/integration/supabase/rls.test.js` (17 testes) valida o isolamento contra a stack local; ainda fora do CI (issue #30).                       |
-| 06/10/2026 | `.env.development` aponta para o Supabase remoto: `npm run dev` aplica migrations no banco real | Alta       | Marcus      | Resolvido | `npm run dev` agora sobe o Supabase CLI local; o fluxo que aplicava migrations no remoto foi removido.                                             |
-| 06/10/2026 | `src/app/api/createProfile/route.js` usa `service_role` sem validar o token                     | Alta       | Equipe      | Resolvido | Token validado antes do cliente admin (issue #29, PR #47).                                                                                         |
-| 06/10/2026 | Débito de testes: nenhuma integração automatizada e front-end sem cobertura                     | Média      | Equipe      | Parcial   | Integração pg-mem e RLS existem; front-end segue sem cobertura (issue #33).                                                                        |
-| 06/10/2026 | `transactions.type` pode não corresponder a `categories.type`                                   | Média      | Equipe      | Mitigado  | A aplicação propaga o tipo ao mudar a categoria (CA-008.03); constraint no banco segue em [future-migrations.md](disciplina/future-migrations.md). |
-| 06/10/2026 | Duplicação entre `gastosPage.js` e `rendaPage.js` (~1.100 linhas)                               | Média      | Equipe      | Resolvido | Unificadas em `src/app/transactions/page.js` (issue #6).                                                                                           |
-| 06/10/2026 | Divisão de tarefas inadequada                                                                   | Baixa      | Gerente     | Vigente   | Acompanhar as atividades e revisar o cronograma em cada iteração ([iteration-plan.md](disciplina/iteracoes/iteration-plan.md)).                    |
+| Data       | Risco Levantado                                                                                 | Prioridade | Responsável | Status    | Providência/Solução                                                                                                                                   |
+| :--------- | :---------------------------------------------------------------------------------------------- | :--------- | :---------- | :-------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 03/09/2026 | Dados sensíveis e credenciais armazenados de forma inadequada no backend legado                 | Alta       | Equipe      | Vigente   | Backend Express removido; segredos vivem em `.env*`, fora do versionamento.                                                                           |
+| 03/09/2026 | Chave JWT definida diretamente no código                                                        | Alta       | Equipe      | Resolvido | Risco encerrado com a remoção do backend JWT; autenticação agora é do Supabase Auth.                                                                  |
+| 06/10/2026 | RLS nunca validado: o isolamento entre usuários não foi exercitado em ambiente algum            | Alta       | Marcus      | Mitigado  | `tests/integration/supabase/rls.test.js` (17 testes) valida o isolamento contra a stack local; ainda fora do CI (issue #30).                          |
+| 06/10/2026 | `.env.development` aponta para o Supabase remoto: `npm run dev` aplica migrations no banco real | Alta       | Marcus      | Resolvido | `npm run dev` agora sobe o Supabase CLI local; o fluxo que aplicava migrations no remoto foi removido.                                                |
+| 06/10/2026 | `src/app/api/createProfile/route.js` usa `service_role` sem validar o token                     | Alta       | Equipe      | Resolvido | Token validado antes do cliente admin (issue #29, PR #47).                                                                                            |
+| 06/10/2026 | Débito de testes: nenhuma integração automatizada e front-end sem cobertura                     | Média      | Equipe      | Parcial   | Integração pg-mem e RLS existem; front-end segue sem cobertura (issue #33).                                                                           |
+| 06/10/2026 | `transactions.type` pode não corresponder a `categories.type`                                   | Média      | Equipe      | Mitigado  | A aplicação propaga o tipo ao mudar a categoria (CA-008.03); constraint no banco segue em [future-migrations.md](../disciplina/future-migrations.md). |
+| 06/10/2026 | Duplicação entre `gastosPage.js` e `rendaPage.js` (~1.100 linhas)                               | Média      | Equipe      | Resolvido | Unificadas em `src/app/transactions/page.js` (issue #6).                                                                                              |
+| 06/10/2026 | Divisão de tarefas inadequada                                                                   | Baixa      | Gerente     | Vigente   | Acompanhar as atividades e revisar o cronograma em cada iteração ([iteration-plan.md](../disciplina/iteracoes/iteration-plan.md)).                    |
 
 ---
 
@@ -239,14 +239,14 @@ gráficos por categoria.
 
 ## 13. Critérios de Sucesso
 
-| Métrica                                                 | Valor Atual | Meta                                             | Prazo                        |
-| :------------------------------------------------------ | :---------- | :----------------------------------------------- | :--------------------------- |
-| Cobertura de unidade em `services/`                     | 100%        | manter >= 90%                                    | contínuo                     |
-| Testes de integração com RLS executados (IT-01 a IT-10) | 0           | 10 casos (ver [test-plan.md](test-plan.md) §2.2) | fim da unidade 1 (issue #20) |
-| Code smells no SonarQube                                | 14          | 0                                                | iteração posterior           |
-| Cobertura de front-end (`pages/`, `components/`)        | 0%          | meta a definir                                   | issue #33                    |
-| CI verde em `main` (test, lint, sonar)                  | verde       | sempre verde                                     | contínuo                     |
-| User Stories por membro por iteração                    | 2 US/it     | >= 1 por membro em todas as 6 iterações          | semestre                     |
+| Métrica                                                 | Valor Atual | Meta                                                             | Prazo                        |
+| :------------------------------------------------------ | :---------- | :--------------------------------------------------------------- | :--------------------------- |
+| Cobertura de unidade em `services/`                     | 100%        | manter >= 90%                                                    | contínuo                     |
+| Testes de integração com RLS executados (IT-01 a IT-10) | 0           | 10 casos (ver [test-plan.md](../testes/plano-de-testes.md) §2.2) | fim da unidade 1 (issue #20) |
+| Code smells no SonarQube                                | 14          | 0                                                                | iteração posterior           |
+| Cobertura de front-end (`pages/`, `components/`)        | 0%          | meta a definir                                                   | issue #33                    |
+| CI verde em `main` (test, lint, sonar)                  | verde       | sempre verde                                                     | contínuo                     |
+| User Stories por membro por iteração                    | 2 US/it     | >= 1 por membro em todas as 6 iterações                          | semestre                     |
 
 ---
 
@@ -255,9 +255,9 @@ gráficos por categoria.
 - Modelo BSI - Doc 001 - Documento de Visão. Processo de Desenvolvimento BSI, UFRN, CERS, DCT.
 - Modelo YP-Agentic - Doc de Visão (`tacianosilva/engenharia-software/yp-agentic/templates/doc-visao.md`).
 - [user-stories.md](user-stories.md) — US-001 a US-016 com critérios de aceitação.
-- [test-plan.md](test-plan.md) — plano de testes e matriz de rastreabilidade.
-- [test-state-report.md](disciplina/test-state-report.md) — relatório do estado atual dos testes.
-- [database-schema.md](database-schema.md) — esquema do banco, constraints e RLS.
+- [test-plan.md](../testes/plano-de-testes.md) — plano de testes e matriz de rastreabilidade.
+- [test-state-report.md](../disciplina/test-state-report.md) — relatório do estado atual dos testes.
+- [database-schema.md](../arquitetura/banco-de-dados.md) — esquema do banco, constraints e RLS.
 - Código-fonte do repositório SpendSmart (monolito Next.js + Supabase).
 
 ---

@@ -28,7 +28,7 @@ real no banco (integração).
 | **US-010** | Registrar receita | RF10       | Marcus Vinícius    | M       | Alta       |
 
 Especificação completa, com critérios de aceitação e cenários BDD/Gherkin, em
-[user-stories.md](../../user-stories.md) e [test-plan-iterations.md](test-plan-iterations.md).
+[user-stories.md](../../produto/user-stories.md) e [test-plan-iterations.md](test-plan-iterations.md).
 
 ### 2.1 US-001 — Criar conta (José Samuel)
 
@@ -116,7 +116,7 @@ Especificação completa, com critérios de aceitação e cenários BDD/Gherkin,
 | `tarefa02.md` com links                           | `softwaretesting/20262/tarefas/<username>/` |
 | PR da implementação no projeto do grupo           | Este repositório                            |
 | Relatório de Testes de Aceitação (QA)             | `docs/` do repositório do grupo             |
-| Atualização de `user-stories.md` (spec + Gherkin) | `docs/user-stories.md`                      |
+| Atualização de `user-stories.md` (spec + Gherkin) | `docs/produto/user-stories.md`              |
 
 ---
 

@@ -9,7 +9,7 @@ const {
 const { assertLocalSupabase } = require("../../helpers/localSupabase")
 
 // Ciclo de vida da conta sem a chave de serviço na aplicação (#75), contra o Supabase local real
-// (IT-03, IT-08 e IT-09 do docs/test-plan.md):
+// (IT-03, IT-08 e IT-09 do docs/testes/plano-de-testes.md):
 //   - cadastro: o trigger on_auth_user_created cria o perfil na mesma transação do usuário do Auth.
 //     Regressão da #25: perfil que falha não deixa conta órfã no Auth;
 //   - exclusão: a RPC delete_own_account apaga só a conta do próprio token, com perfil, categorias e

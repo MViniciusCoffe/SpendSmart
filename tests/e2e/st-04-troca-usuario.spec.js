@@ -1,4 +1,4 @@
-// ST-04 — Sair e entrar com outro usuário na mesma aba (docs/test-plan.md §2.3.1, US-005, RNF04)
+// ST-04 — Sair e entrar com outro usuário na mesma aba (docs/testes/plano-de-testes.md §2.3.1, US-005, RNF04)
 // Regressão da #76: o baseService guardava a sessão em memória por 5 minutos, e o usuário que
 // entrava depois na mesma aba via a lista vazia e tinha as escritas recusadas pelo RLS (403).
 // Reproduz os passos do teste instrumental da P3 (2026-11-07).

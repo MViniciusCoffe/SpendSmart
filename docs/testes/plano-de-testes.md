@@ -11,10 +11,10 @@ servidor HTTP próprio.
 | Versão     | 2.0 (2026-11-05): inclui o escopo da P3 e corrige o estado da suíte                     |
 | Versão 1.0 | Entrega da P2 (Plano Geral de Testes e CI com SonarQube)                                |
 
-Os identificadores RF01 a RF16 e RNF01 a RNF07 vêm do [documento de visão](vision.md) e são
+Os identificadores RF01 a RF16 e RNF01 a RNF07 vêm do [documento de visão](../produto/visao.md) e são
 preservados para que a rastreabilidade entre requisito, User Story e caso de teste continue estável.
-As User Stories e os cenários BDD/Gherkin estão em [user-stories.md](user-stories.md); o
-detalhamento por iteração, em [test-plan-iterations.md](disciplina/iteracoes/test-plan-iterations.md).
+As User Stories e os cenários BDD/Gherkin estão em [user-stories.md](../produto/user-stories.md); o
+detalhamento por iteração, em [test-plan-iterations.md](../disciplina/iteracoes/test-plan-iterations.md).
 
 ### Objetivos
 
@@ -31,10 +31,10 @@ detalhamento por iteração, em [test-plan-iterations.md](disciplina/iteracoes/t
 
 ### Tarefas da disciplina que este plano atende
 
-| Tarefa | Conteúdo                                                                         | Onde está a evidência                                                                                                 |
-| :----- | :------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
-| P2     | Plano Geral de Testes, Plano de Teste das Iterações, SonarQube e CI              | Este documento, [test-plan-iterations.md](disciplina/iteracoes/test-plan-iterations.md), [sonarqube.md](sonarqube.md) |
-| P3     | Testes de sistema (E2E), teste instrumental com IA, usabilidade e acessibilidade | §2.3, §2.5 e §10 deste documento; relatório em `docs/disciplina/p3/relatorio-testes-sistema-ia.md` (a criar)          |
+| Tarefa | Conteúdo                                                                         | Onde está a evidência                                                                                                                |
+| :----- | :------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| P2     | Plano Geral de Testes, Plano de Teste das Iterações, SonarQube e CI              | Este documento, [test-plan-iterations.md](../disciplina/iteracoes/test-plan-iterations.md), [sonarqube.md](../decisoes/sonarqube.md) |
+| P3     | Testes de sistema (E2E), teste instrumental com IA, usabilidade e acessibilidade | §2.3, §2.5 e §10 deste documento; relatório em `docs/disciplina/p3/relatorio-testes-sistema-ia.md` (a criar)                         |
 
 ---
 
@@ -42,7 +42,7 @@ detalhamento por iteração, em [test-plan-iterations.md](disciplina/iteracoes/t
 
 ### 1.1 No escopo
 
-- As 16 User Stories em [user-stories.md](user-stories.md), com seus critérios de aceitação.
+- As 16 User Stories em [user-stories.md](../produto/user-stories.md), com seus critérios de aceitação.
 - Os 16 Requisitos Funcionais (RF01 a RF16).
 - Os 7 Requisitos Não Funcionais (RNF01 a RNF07) — ver §3.
 - A camada de serviço (`src/services/`), que concentra as regras de negócio e a tradução de domínio.
@@ -165,7 +165,7 @@ verifica se algum teste falha com cada um.
 | Meta            | Mutation score ≥ 85% (`break` do `stryker.conf.json`: abaixo disso o comando e o CI falham) |
 | Resultado atual | **97,12%** (540 mortos, 16 sobreviventes aceitos e justificados)                            |
 
-Resultados por rodada, mutantes aceitos e justificativas em [mutation-testing.md](mutation-testing.md).
+Resultados por rodada, mutantes aceitos e justificativas em [mutation-testing.md](mutacao.md).
 
 ### 2.1.2 Testes do front-end
 
@@ -196,7 +196,7 @@ e não resolve sem mocks as peças do Next.js (`next/navigation`, `next/image`).
 `tests/regression/authcontext-loading-race.test.js`, no ambiente `jsdom` só daquele arquivo. A corrida
 do `loading` só aparece com o provider montado e os efeitos rodando, e o E2E usa o build de produção,
 onde ela quase não se reproduz. Entrou só o `jest-environment-jsdom`, sem a Testing Library; o nível 2
-continua adiado. Motivos em `docs/tooling-decisions.md` §32.
+continua adiado. Motivos em `docs/decisoes/ferramentas.md` §32.
 
 Consequências da organização:
 
@@ -233,7 +233,7 @@ Consequências da organização:
 Até a #75, IT-08 e IT-09 eram as rotas `/api/createProfile` e `/api/deleteAccount`, cobertas só com
 mock. Desde a remoção das rotas são testes do trigger e da RPC no Supabase local.
 
-**Ambiente:** os dois modos estão em [environments.md §6](environments.md#6-testes).
+**Ambiente:** os dois modos estão em [environments.md §6](../desenvolvimento/ambientes.md#6-testes).
 
 - `tests/integration/postgres/` roda em pg-mem por padrão: o schema vem das próprias migrations,
   sem RLS, políticas, GRANT e triggers. Com `TEST_DATABASE_URL`, roda contra um Supabase local
@@ -277,7 +277,7 @@ Razões que pesaram para o projeto, além dos critérios gerais:
   Actions sem serviço extra.
 
 **Escopo mínimo:** 1 fluxo ponta a ponta por integrante, com caminho feliz e pelo menos uma regra de
-erro, rastreado diretamente a cenários Gherkin de [user-stories.md](user-stories.md). Para respeitar
+erro, rastreado diretamente a cenários Gherkin de [user-stories.md](../produto/user-stories.md). Para respeitar
 a regra de dupla verificação (§9), cada integrante automatiza uma US desenvolvida pelo colega:
 
 | ID    | Fluxo                         | Cenários Gherkin rastreados                | Autor do script (proposta) | US desenvolvida por |
@@ -298,7 +298,7 @@ Supabase CLI local, nunca contra a Vercel ou os bancos remotos (`tests/e2e/suppo
 outro host). O build de produção é usado porque, em `next dev`, o Fast Refresh recarregava `/login` em
 laço e a auditoria não terminava. Cada execução cria usuários próprios (`e2e-<execução>-...@test.local`)
 e os remove ao final, como a suíte de RLS. Evidências no
-[relatório da P3](disciplina/p3/relatorio-testes-sistema-ia.md) §3.3.
+[relatório da P3](../disciplina/p3/relatorio-testes-sistema-ia.md) §3.3.
 
 **Estado (2026-11-08):** ST-01 implementado (5 testes) e ST-02 implementado (4 testes, um por
 critério CA-013.01 a CA-013.04), ambos no CI, no job `rls` do `test.yml`, com o relatório HTML como
@@ -347,7 +347,7 @@ comparação seja sobre a mesma especificação.
 #### 2.3.3 Aceitação automatizada dos use cases (`npm run demo`)
 
 Uma spec Playwright por user story em `tests/acceptance/us-NNN.spec.js` (US-001 a US-016, 50 testes).
-Cada teste começa pelo ID do critério de [user-stories.md](user-stories.md), então o relatório HTML é a
+Cada teste começa pelo ID do critério de [user-stories.md](../produto/user-stories.md), então o relatório HTML é a
 lista de critérios aprovados. O catálogo `tests/acceptance/use-cases.js` descreve o que cada US testa e
 quais critérios ficam fora do navegador, com o teste automatizado que os cobre (`npm run demo -- --lista`).
 
@@ -440,15 +440,15 @@ axe não foram avaliadas pela equipe e ficam fora.
 Os RNF definem as qualidades que a aplicação precisa manter. A coluna "Como verificar" aponta o
 teste ou a inspeção que cobre cada um.
 
-| ID    | Requisito não funcional                                                                                                                             | Como verificar                               |
-| :---- | :-------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------- |
-| RNF01 | Roda sobre Node.js, sem servidor HTTP próprio. As únicas rotas server-side são as funções serverless em `src/app/api/`.                             | Inspecionar `package.json` e `src/app/api/`  |
-| RNF02 | Toda comunicação é JSON: o cliente fala com o Supabase via PostgREST, e as rotas serverless recebem e devolvem JSON.                                | `api-admin-client-and-status.test.js`        |
-| RNF03 | Persistência em PostgreSQL, com constraints e índices aplicados por migration.                                                                      | IT-10, IT-04, IT-05, IT-06                   |
-| RNF04 | Sessão gerenciada pelo Supabase Auth e nenhum dado de um usuário visível a outro.                                                                   | IT-01, IT-02, IT-08, IT-09, CA-002.02, ST-04 |
-| RNF05 | O acesso do navegador ao Supabase depende da configuração de CORS feita no painel do projeto, não no código.                                        | Configuração do projeto Supabase             |
-| RNF06 | Servidor na porta 3000 em desenvolvimento; a Vercel não expõe porta.                                                                                | Ver [environments.md](environments.md)       |
-| RNF07 | Separação entre interface, regra de negócio, cliente e operações privilegiadas: `src/app/`, `src/services/`, `src/lib/supabase.js`, `src/app/api/`. | Inspeção estática + revisão                  |
+| ID    | Requisito não funcional                                                                                                                             | Como verificar                                         |
+| :---- | :-------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------- |
+| RNF01 | Roda sobre Node.js, sem servidor HTTP próprio. As únicas rotas server-side são as funções serverless em `src/app/api/`.                             | Inspecionar `package.json` e `src/app/api/`            |
+| RNF02 | Toda comunicação é JSON: o cliente fala com o Supabase via PostgREST, e as rotas serverless recebem e devolvem JSON.                                | `api-admin-client-and-status.test.js`                  |
+| RNF03 | Persistência em PostgreSQL, com constraints e índices aplicados por migration.                                                                      | IT-10, IT-04, IT-05, IT-06                             |
+| RNF04 | Sessão gerenciada pelo Supabase Auth e nenhum dado de um usuário visível a outro.                                                                   | IT-01, IT-02, IT-08, IT-09, CA-002.02, ST-04           |
+| RNF05 | O acesso do navegador ao Supabase depende da configuração de CORS feita no painel do projeto, não no código.                                        | Configuração do projeto Supabase                       |
+| RNF06 | Servidor na porta 3000 em desenvolvimento; a Vercel não expõe porta.                                                                                | Ver [environments.md](../desenvolvimento/ambientes.md) |
+| RNF07 | Separação entre interface, regra de negócio, cliente e operações privilegiadas: `src/app/`, `src/services/`, `src/lib/supabase.js`, `src/app/api/`. | Inspeção estática + revisão                            |
 
 **RNF04 é o requisito de segurança central.** Ele se verifica por observação do resultado, e não
 pela presença de um mecanismo: o que importa é que uma consulta com o usuário A não devolva linha
@@ -457,7 +457,7 @@ que exigem ambiente com RLS ativo.
 
 ### 3.1 Características de qualidade avaliadas na P3
 
-Usabilidade e acessibilidade não têm RNF próprio no [documento de visão](vision.md). A P3 as avalia
+Usabilidade e acessibilidade não têm RNF próprio no [documento de visão](../produto/visao.md). A P3 as avalia
 como características de qualidade, com os critérios de §2.5. Se a equipe decidir que viram requisito
 (por exemplo, "WCAG 2.2 AA nas telas principais"), o RNF novo nasce no documento de visão e só então
 ganha linha na tabela acima.
@@ -546,7 +546,7 @@ local a cada `/health`, não o Next.js.
 **Pergunta que o teste responde:** um IP só consegue fazer o app martelar o Supabase pelo
 `/api/status`? A rota é pública e cada chamada dispara quatro checagens (banco, Auth, `/api/health`
 e a vercel.com). O cache do CDN não segura quem varia a query string. Regra e motivos:
-[code-conventions.md](code-conventions.md#rotas-de-api-srcappapi-e-health).
+[code-conventions.md](../arquitetura/convencoes-de-codigo.md#rotas-de-api-srcappapi-e-health).
 
 **Comportamento esperado:** até 60 requisições por minuto do mesmo IP, `200`; a partir da 61ª,
 `429` com `Retry-After` (segundos até liberar) e `Cache-Control: no-store`, sem executar nenhuma
@@ -589,7 +589,7 @@ IPs variados com `200`; 100% das 363 checagens; código de saída 0.
 
 Cobertura de US por nível. "Un." = unidade, "Int." = integração, "E2E" = sistema automatizado
 (§2.3.1), "Aceit." = aceitação manual. O detalhamento por critério de aceitação está em
-[user-stories.md](user-stories.md).
+[user-stories.md](../produto/user-stories.md).
 
 | US                       | Un. | Int.           | E2E   | Aceit. | Observação                                                                                                            |
 | :----------------------- | :-- | :------------- | :---- | :----- | :-------------------------------------------------------------------------------------------------------------------- |
@@ -623,7 +623,7 @@ integração.
 
 ## 5. Ambiente de testes
 
-Os ambientes (local, Preview e Produção) estão em [environments.md](environments.md). Os testes
+Os ambientes (local, Preview e Produção) estão em [environments.md](../desenvolvimento/ambientes.md). Os testes
 usam **somente** a máquina local.
 
 | Item              | Definição                                                                                                        |
@@ -698,8 +698,8 @@ inexistente (#13).
 | :-------------------------- | :------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- |
 | Testes unitários            | Jest 30                                                  | Testes de `services/` com o cliente Supabase mockado                                                  |
 | Transformação               | `babel-jest` com `jest.babel.config.js`                  | Converte ESM e JSX; os aliases `@/...` vêm do `moduleNameMapper` do `jest.config.js`                  |
-| Testes de mutação           | Stryker 10 (`npm run test:mutation`)                     | Score 97,12% em `services/` — ver [mutation-testing.md](mutation-testing.md)                          |
-| Cobertura                   | Jest `--coverage`, formato `lcov`                        | Relatório consumido pelo SonarQube — ver [sonarqube.md](sonarqube.md)                                 |
+| Testes de mutação           | Stryker 10 (`npm run test:mutation`)                     | Score 97,12% em `services/` — ver [mutation-testing.md](mutacao.md)                                   |
+| Cobertura                   | Jest `--coverage`, formato `lcov`                        | Relatório consumido pelo SonarQube — ver [sonarqube.md](../decisoes/sonarqube.md)                     |
 | Testes de integração        | Jest + pg-mem e Supabase CLI local                       | IT-01 a IT-10                                                                                         |
 | Testes de sistema (E2E)     | Playwright                                               | ST-01 a ST-05 e integração do front-end com rede interceptada (§2.1.2)                                |
 | Teste de carga              | k6 2.4.0 (Docker `grafana/k6:2.4.0`)                     | `npm run test:load`: carga das checagens (§3.2) e limite do `/api/status` (§3.3)                      |
@@ -709,14 +709,14 @@ inexistente (#13).
 | Lint                        | ESLint 9, flat config                                    | `eslint.config.js`. Erro e aviso                                                                      |
 | Formatação                  | Prettier 3                                               | Arquivos de staged, via `lint-staged` no `pre-commit`                                                 |
 | Padrão de commit            | Commitlint + Husky                                       | Conventional Commits                                                                                  |
-| Análise estática            | SonarQube Community Build (LABENS), projeto `spendsmart` | Análise, cobertura LCOV e code smells — ver [sonarqube.md](sonarqube.md)                              |
+| Análise estática            | SonarQube Community Build (LABENS), projeto `spendsmart` | Análise, cobertura LCOV e code smells — ver [sonarqube.md](../decisoes/sonarqube.md)                  |
 | Execução contínua           | GitHub Actions                                           | `test.yml` (unidade + pg-mem; job `rls` com Supabase local), `lint.yml`, `sonar.yml` e `mutation.yml` |
 | Banco                       | PostgreSQL 17 (Supabase CLI) e pg-mem                    | Persistência e verificação de constraints                                                             |
 
 **Por que o ESLint está na série 9 e não na 10.** O `typescript-eslint@8.70.1` que vem no
 `eslint-config-next` não implementa `scopeManager.addGlobals`, exigido pelo ESLint 10. Como o
 `peerDependencies` declara suporte a 10, não há aviso de conflito na instalação e o erro só
-aparece ao lintar um arquivo nomeado. Demais detalhes em [tooling-decisions.md](tooling-decisions.md).
+aparece ao lintar um arquivo nomeado. Demais detalhes em [tooling-decisions.md](../decisoes/ferramentas.md).
 
 ---
 
@@ -740,25 +740,25 @@ Distribuição por nível:
 
 Regra de dupla verificação: **ninguém aprova a própria US.** O relatório de Testes de Aceitação de
 cada iteração é sempre escrito pelo colega que não desenvolveu a história, conforme
-[iteration-plan.md](disciplina/iteracoes/iteration-plan.md) §3. Na P3, a mesma regra orienta a autoria dos fluxos E2E.
+[iteration-plan.md](../disciplina/iteracoes/iteration-plan.md) §3. Na P3, a mesma regra orienta a autoria dos fluxos E2E.
 
 ---
 
 ## 10. Entregáveis da P3
 
-| Entregável                                                                                                     | Onde                                                      | Situação                                               |
-| :------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------- | :----------------------------------------------------- |
-| Issue "P3 - Testes de Sistema, Testes Instrumentais com IA, Usabilidade e Acessibilidade - Grupo <Nome>"       | `bsi-tasks` e repositório do projeto                      | Feito (#83 e `bsi-tasks` #577)                         |
-| Branches da entrega (ex.: `docs/#<id>-testes-sistema-ia`, `test/#<id>-e2e-suite`)                              | Repositório do projeto                                    | Feito (`test/#83-e2e-suite`, `test/#83-st-02-despesa`) |
-| Pesquisa comparativa de ferramentas E2E e decisão técnica                                                      | `docs/disciplina/p3/relatorio-testes-sistema-ia.md`       | Feito                                                  |
-| Pesquisa sobre IA em testes de sistema e teste instrumental                                                    | `docs/disciplina/p3/relatorio-testes-sistema-ia.md`       | Feito                                                  |
-| Scripts E2E (ST-01, ST-02) e comando de execução documentado                                                   | `tests/e2e/` e [execution-manual.md](execution-manual.md) | Feito (ST-01 e ST-02)                                  |
-| Evidências da execução E2E (e job headless no CI, recomendado)                                                 | Relatório e `.github/workflows/test.yml`                  | Feito (CI no job `rls`)                                |
-| Sessão de teste instrumental por IA e análise comparativa                                                      | `docs/disciplina/p3/relatorio-testes-sistema-ia.md`       | Feito                                                  |
-| Auditoria de acessibilidade e de usabilidade (linha de base)                                                   | `docs/disciplina/p3/relatorio-testes-sistema-ia.md`       | Feito                                                  |
-| ≥ 2 melhorias de usabilidade/acessibilidade (Antes × Depois)                                                   | PR para `main`, referenciado no relatório                 | Feito (2)                                              |
-| Links atualizados em `softwaretesting/20262/README.md`                                                         | `bsi-tasks`                                               | Feito (`bsi-tasks` PR #578)                            |
-| Texto no SIGAA: grupo, integrantes e usuários do GitHub, issue, PRs, relatório, scripts E2E e PR das melhorias | SIGAA                                                     | Após o merge do ST-02                                  |
+| Entregável                                                                                                     | Onde                                                                   | Situação                                               |
+| :------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------- | :----------------------------------------------------- |
+| Issue "P3 - Testes de Sistema, Testes Instrumentais com IA, Usabilidade e Acessibilidade - Grupo <Nome>"       | `bsi-tasks` e repositório do projeto                                   | Feito (#83 e `bsi-tasks` #577)                         |
+| Branches da entrega (ex.: `docs/#<id>-testes-sistema-ia`, `test/#<id>-e2e-suite`)                              | Repositório do projeto                                                 | Feito (`test/#83-e2e-suite`, `test/#83-st-02-despesa`) |
+| Pesquisa comparativa de ferramentas E2E e decisão técnica                                                      | `docs/disciplina/p3/relatorio-testes-sistema-ia.md`                    | Feito                                                  |
+| Pesquisa sobre IA em testes de sistema e teste instrumental                                                    | `docs/disciplina/p3/relatorio-testes-sistema-ia.md`                    | Feito                                                  |
+| Scripts E2E (ST-01, ST-02) e comando de execução documentado                                                   | `tests/e2e/` e [execution-manual.md](../desenvolvimento/como-rodar.md) | Feito (ST-01 e ST-02)                                  |
+| Evidências da execução E2E (e job headless no CI, recomendado)                                                 | Relatório e `.github/workflows/test.yml`                               | Feito (CI no job `rls`)                                |
+| Sessão de teste instrumental por IA e análise comparativa                                                      | `docs/disciplina/p3/relatorio-testes-sistema-ia.md`                    | Feito                                                  |
+| Auditoria de acessibilidade e de usabilidade (linha de base)                                                   | `docs/disciplina/p3/relatorio-testes-sistema-ia.md`                    | Feito                                                  |
+| ≥ 2 melhorias de usabilidade/acessibilidade (Antes × Depois)                                                   | PR para `main`, referenciado no relatório                              | Feito (2)                                              |
+| Links atualizados em `softwaretesting/20262/README.md`                                                         | `bsi-tasks`                                                            | Feito (`bsi-tasks` PR #578)                            |
+| Texto no SIGAA: grupo, integrantes e usuários do GitHub, issue, PRs, relatório, scripts E2E e PR das melhorias | SIGAA                                                                  | Após o merge do ST-02                                  |
 
 Commits convencionais referenciam a issue da P3 (`#<id>`), e as entregas chegam à `main` por Pull
 Request.
@@ -775,9 +775,9 @@ Request.
 - ISO/IEC 25010:2023 — modelo de qualidade de produto (Capacidade de Interação).
 - W3C — Web Content Accessibility Guidelines (WCAG) 2.2.
 - Nielsen, J. — 10 Usability Heuristics for User Interface Design.
-- [vision.md](vision.md) — escopo, requisitos funcionais (RF01 a RF16) e não funcionais (RNF01 a RNF07).
-- [user-stories.md](user-stories.md) — US-001 a US-016 com critérios de aceitação e cenários Gherkin.
-- [test-plan-iterations.md](disciplina/iteracoes/test-plan-iterations.md) — casos de teste por iteração (PTI).
-- [test-state-report.md](disciplina/test-state-report.md) — estado atual da suíte e histórico de falhas.
-- [environments.md](environments.md) — ambientes local, Preview e Produção, e regras dos testes.
-- [sonarqube.md](sonarqube.md) — configuração do SonarQube e explicação dos painéis.
+- [vision.md](../produto/visao.md) — escopo, requisitos funcionais (RF01 a RF16) e não funcionais (RNF01 a RNF07).
+- [user-stories.md](../produto/user-stories.md) — US-001 a US-016 com critérios de aceitação e cenários Gherkin.
+- [test-plan-iterations.md](../disciplina/iteracoes/test-plan-iterations.md) — casos de teste por iteração (PTI).
+- [test-state-report.md](../disciplina/test-state-report.md) — estado atual da suíte e histórico de falhas.
+- [environments.md](../desenvolvimento/ambientes.md) — ambientes local, Preview e Produção, e regras dos testes.
+- [sonarqube.md](../decisoes/sonarqube.md) — configuração do SonarQube e explicação dos painéis.

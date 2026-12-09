@@ -30,5 +30,5 @@ Só a versão em produção (branch `main`, publicada na Vercel). Não há vers�
 | XSS, contorno da CSP, injeção                                               | Negação de serviço por volume de requisições                  |
 | Segredo exposto no repositório ou no bundle do navegador                    | Relatórios automáticos de scanner sem demonstração de impacto |
 
-As defesas do projeto estão descritas em [docs/code-conventions.md](docs/code-conventions.md)
-(CSP, rotas de API) e [docs/database-schema.md](docs/database-schema.md) (RLS e privilégios).
+As defesas do projeto estão descritas em [docs/arquitetura/convencoes-de-codigo.md](docs/arquitetura/convencoes-de-codigo.md)
+(CSP, rotas de API) e [docs/arquitetura/banco-de-dados.md](docs/arquitetura/banco-de-dados.md) (RLS e privilégios).

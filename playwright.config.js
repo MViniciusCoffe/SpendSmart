@@ -1,4 +1,4 @@
-// Testes de sistema (E2E) com Playwright: P3, docs/test-plan.md §2.3.1.
+// Testes de sistema (E2E) com Playwright: P3, docs/testes/plano-de-testes.md §2.3.1.
 // Rodam só contra a aplicação local e o Supabase CLI local (tests/e2e/support/env.js confere).
 const { defineConfig, devices } = require("@playwright/test")
 

@@ -107,7 +107,7 @@ sonar.javascript.lcov.reportPaths=coverage/lcov.info
 
 # Quality Gate bloqueante (P5): o scanner espera o veredito do servidor e falha o job se o portão for
 # reprovado. Sem isso, o job ficava verde com o portão vermelho. Espera no máximo 5 min; servidor
-# fora também reprova (docs/environments.md §10.3).
+# fora também reprova (docs/desenvolvimento/ambientes.md §10.3).
 sonar.qualitygate.wait=true
 sonar.qualitygate.timeout=300
 ```
@@ -185,7 +185,7 @@ imediato é a cobertura do projeto cair para a faixa real, e a duplicação do f
 medida como "não coberta" — o que mistura "código não testado"
 com "código que ninguém pediu para testar ainda".
 
-A entrada 19 do [tooling-decisions.md](tooling-decisions.md) registra essa aritmética, e a issue #33
+A entrada 19 do [tooling-decisions.md](ferramentas.md) registra essa aritmética, e a issue #33
 (e não o Sonar) é o que mantém o front-end sem cobertura visível.
 
 ---
@@ -305,7 +305,7 @@ environment `production` (banco e Vercel) continuam visíveis só para o job `pr
 Com `sonar.qualitygate.wait=true`, o scanner espera o veredito do servidor depois de enviar a análise
 e **falha o job se o portão for reprovado**. Antes, o job ficava verde com o portão vermelho: a
 análise subia e ninguém era impedido de nada. Agora o `sonar` é check obrigatório da `main`
-([environments.md](environments.md) §10.3) e pré-requisito do deploy.
+([environments.md](../desenvolvimento/ambientes.md) §10.3) e pré-requisito do deploy.
 
 `sonar.qualitygate.timeout=300`: espera no máximo 5 min pelo processamento no servidor. O preço é a
 dependência do LABENS: com o servidor fora, o job falha e bloqueia merge e deploy. A saída de
@@ -353,7 +353,7 @@ Três mensagens aparecem a cada execução e nenhuma delas é do código do proj
 | `[DEP0040] DeprecationWarning: The punycode module is deprecated` | `eslint` -> `ajv@6` -> `uri-js` -> `punycode@2`        | Nenhum. Aviso no post-job                  |
 
 O `punycode` vem do ESLint fixado na série 9 pela entrada 1 do
-[tooling-decisions.md](tooling-decisions.md). Forçar a versão por `overrides` adicionaria dependência
+[tooling-decisions.md](ferramentas.md). Forçar a versão por `overrides` adicionaria dependência
 sem justificativa e mascararia um aviso de terceiro.
 
 O `baseline-browser-mapping` não pode ser corrigido deste repositório: o plugin do Sonar executa com o

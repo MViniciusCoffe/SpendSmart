@@ -8,7 +8,7 @@
 // - smoke: taxa baixa e constante, confere o script e mede a linha de base;
 // - carga: sobe até a taxa de uso esperada, mantém e desce;
 // - estresse: rampa lenta que atravessa o limite medido no local (entre 200 e 300 req/s por rota,
-//   docs/test-plan.md), para o gráfico mostrar onde o app degrada. Reprovar aqui é o esperado.
+//   docs/testes/plano-de-testes.md), para o gráfico mostrar onde o app degrada. Reprovar aqui é o esperado.
 //
 // O executor é de taxa de chegada (modelo aberto): o k6 mantém as requisições por segundo mesmo
 // quando o app fica lento. No modelo fechado (constant-vus) cada usuário virtual espera a resposta

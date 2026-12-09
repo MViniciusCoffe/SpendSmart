@@ -89,7 +89,7 @@ function escolherUseCases(texto) {
 }
 
 function mostrarLista(useCases) {
-  console.log(negrito("\nUse cases testados no navegador (docs/user-stories.md)\n"))
+  console.log(negrito("\nUse cases testados no navegador (docs/produto/user-stories.md)\n"))
   for (const uc of useCases) {
     console.log(`${negrito(uc.id)}  ${uc.titulo}`)
     console.log(`        ${uc.descricao}`)

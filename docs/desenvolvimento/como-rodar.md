@@ -156,11 +156,11 @@ Preencha o `.env.local` com a saída do `npm run infra:status`:
 > **Só o `.env.local`.** Não crie `.env.development`: o Next.js o carregaria como fallback, e o
 > `npm run dev` se recusa a iniciar se ele existir. Arquivos `.env*` reais nunca são commitados; só os
 > `.example`. Não defina `TEST_DATABASE_URL` no `.env.local` (ver
-> [environments.md §6](environments.md#6-testes)).
+> [environments.md §6](ambientes.md#6-testes)).
 
 As migrations de `supabase/migrations/` são aplicadas automaticamente no `supabase start`. Para
 recriar o banco do zero (apaga os dados locais): `npm run infra:reset`. Bancos remotos (Preview e Produção) e o fluxo de
-migrations estão em [environments.md](environments.md).
+migrations estão em [environments.md](ambientes.md).
 
 ---
 
@@ -200,7 +200,7 @@ npm run migrations:push -- --target docker --apply   # aplica supabase/migration
 ```
 
 Não há como abrir a aplicação contra ele (falta o Auth). Detalhes em
-[local-infrastructure.md](local-infrastructure.md#2-docker-compose-postgres-puro-opcional).
+[local-infrastructure.md](infraestrutura-local.md#2-docker-compose-postgres-puro-opcional).
 
 ---
 
@@ -227,7 +227,7 @@ Não há como abrir a aplicação contra ele (falta o Auth). Detalhes em
 - **Cobertura:** abra `coverage/lcov-report/index.html` no navegador. Meta da disciplina: 70%;
   resultado atual: 100% em `src/services/`.
 - **Mutação:** leva alguns minutos. Abra `reports/mutation/mutation.html` no navegador. Resultados e
-  mutantes aceitos em [mutation-testing.md](mutation-testing.md).
+  mutantes aceitos em [mutation-testing.md](../testes/mutacao.md).
 - **RLS:** sem o Supabase local, os testes de `tests/integration/supabase/` não têm contra o que
   rodar. No CI, o job `rls` do `test.yml` sobe a stack e os executa. Não teste isolamento contra Postgres puro: dá falso positivo.
 
@@ -261,7 +261,7 @@ Os workflows de `.github/workflows/` rodam no GitHub Actions, sem configuração
 | `mutation.yml` | PR que altera services/testes, ou manual | Stryker com mínimo de 85%; relatório como artefato                                                                               |
 
 Painel do SonarQube: <https://labens.dct.ufrn.br/sonarqube/dashboard?id=spendsmart>. Detalhes em
-[sonarqube.md](sonarqube.md).
+[sonarqube.md](../decisoes/sonarqube.md).
 
 ---
 
