@@ -37,6 +37,39 @@ atualização de dependências.
 O `vercel.json` desliga o deploy automático da `main`; a Produção só recebe código pelo
 `deploy.yml`. As Previews das outras branches continuam automáticas na Vercel.
 
+```mermaid
+flowchart TB
+  subgraph branch ["Na branch"]
+    direction LR
+    pr["<b>PR</b><br/>Preview automática<br/>na Vercel"]:::step
+    checks["<b>checks obrigatórios</b><br/>(proteção da main)"]:::gate
+    merge["<b>merge</b><br/>na main"]:::step
+    pr --> checks -- verdes --> merge
+  end
+
+  subgraph main ["Na main: deploy.yml"]
+    direction LR
+    ci["<b>CI completa</b><br/>de novo no<br/>commit da main"]:::gate
+    approve["<b>aprovação humana</b><br/>environment production,<br/>depois do dry-run"]:::human
+    mig["<b>migrations</b><br/>aplicadas"]:::step
+    deploy["<b>vercel deploy</b><br/>--prod"]:::step
+    smoke["<b>smoke test</b><br/>/health: 200 e<br/>commit igual"]:::gate
+    ci -- verde --> approve -- aprovado --> mig -- ok --> deploy --> smoke
+  end
+
+  branch --> main
+
+  classDef step fill:#438dd5,color:#fff,stroke:#2e6295
+  classDef gate fill:#fff,color:#1f2328,stroke:#438dd5
+  classDef human fill:#fff3cd,color:#1f2328,stroke:#b08800
+  style branch fill:none,stroke:#999,stroke-dasharray:5 5
+  style main fill:none,stroke:#999,stroke-dasharray:5 5
+```
+
+Caixas brancas são verificações automáticas; a amarela é a decisão humana. **Qualquer etapa que falha
+para o pipeline ali**, e nada depois dela acontece. A exceção é o smoke test, que roda depois do
+deploy: a falha dele deixa o pipeline vermelho e a decisão de voltar é humana (§3).
+
 1. **CI completa:** `lint.yml`, `test.yml` e `sonar.yml` no commit da `main`. Qualquer falha impede o
    deploy.
 2. **`production`:** espera a **aprovação** de um revisor do environment `production` do GitHub.
