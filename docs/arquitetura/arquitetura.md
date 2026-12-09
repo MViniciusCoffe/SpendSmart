@@ -2,46 +2,88 @@
 
 O SpendSmart é um monolito Next.js (App Router) publicado na Vercel, com Supabase Auth para as contas
 e Supabase PostgreSQL com Row Level Security para os dados. Não há servidor HTTP próprio nem backend
-separado.
+separado. Os diagramas seguem o [modelo C4](https://c4model.com): contexto e containers. Componentes
+e código não têm diagrama, porque mudam a cada commit e o próprio `src/` já mostra.
 
-```text
-Navegador ──► Next.js na Vercel (páginas, /health, /api/*)
-   │
-   └────────► Supabase: Auth + PostgreSQL com RLS
+## 1. Contexto
+
+Quem usa o sistema e com quem ele conversa.
+
+```mermaid
+flowchart TB
+  user(["<b>Pessoa usuária</b><br/>controla receitas, despesas<br/>e categorias"]):::person
+  sys["<b>SpendSmart</b><br/>aplicação web de<br/>controle financeiro pessoal"]:::system
+  supa["<b>Supabase</b><br/>Auth e PostgreSQL gerenciados"]:::external
+  gha["<b>GitHub Actions</b><br/>testa, publica e confere<br/>a produção"]:::external
+
+  user -- "usa pelo navegador<br/>(HTTPS)" --> sys
+  sys -- "autentica e guarda os dados<br/>(HTTPS)" --> supa
+  gha -- "publica e chama o /health<br/>depois do deploy" --> sys
+
+  classDef person fill:#08427b,color:#fff,stroke:#052e56
+  classDef system fill:#1168bd,color:#fff,stroke:#0b4884
+  classDef external fill:#999,color:#fff,stroke:#6b6b6b
 ```
 
-As páginas rodam no navegador e falam **direto** com o Supabase, pelos services, com a sessão do
-usuário. O isolamento entre contas é garantido no banco (RLS), e não por uma API intermediária. As
-poucas rotas do servidor são públicas e só leem estado (saúde e status).
+O deploy e o CI estão em [deploy.md](../desenvolvimento/deploy.md).
 
-## 1. Estrutura de `src/`
+## 2. Containers
+
+As peças que rodam separadas, e o que passa entre elas.
+
+```mermaid
+flowchart LR
+  user(["<b>Pessoa usuária</b>"]):::person
+
+  subgraph spendsmart ["SpendSmart"]
+    direction TB
+    edge["<b>Next.js na Vercel</b><br/>entrega as páginas com CSP,<br/>/health e /api/*"]:::container
+    web["<b>Aplicação no navegador</b><br/>React (Next.js, App Router)<br/>telas, services, sessão"]:::container
+    db[("<b>PostgreSQL</b><br/>schema, RLS e funções<br/>SECURITY DEFINER")]:::container
+    edge -- "páginas e scripts<br/>(nonce da CSP)" --> web
+    web -- "lê e grava com o JWT da sessão<br/>(supabase-js, REST)" --> db
+  end
+
+  auth["<b>Supabase Auth</b><br/>contas e sessões (JWT)"]:::external
+
+  user -- "abre o site<br/>(HTTPS)" --> edge
+  web -- "login e renovação<br/>da sessão (supabase-js)" --> auth
+
+  classDef person fill:#08427b,color:#fff,stroke:#052e56
+  classDef container fill:#438dd5,color:#fff,stroke:#2e6295
+  classDef external fill:#999,color:#fff,stroke:#6b6b6b
+  style spendsmart fill:none,stroke:#1168bd,stroke-dasharray:5 5
+```
+
+**O que o diagrama mostra de mais importante:** o navegador fala **direto** com o banco, sem API
+intermediária. O navegador não é confiável, então a fronteira de segurança é o banco: o RLS só deixa
+cada sessão ver e alterar as próprias linhas, e o que precisa de privilégio (criar o perfil, excluir a
+conta) é uma função no banco, chamada com a sessão do usuário. As rotas da Vercel (`/health` e
+`/api/*`) são públicas e só checam a saúde do banco e do Auth. Detalhes em
+[banco-de-dados.md](banco-de-dados.md).
+
+## 3. Onde fica cada coisa
 
 ```text
 src/
-  app/            páginas (App Router): dashboard, transactions, categories, settings, login,
-                  register, about, contact, status
-    api/          rotas públicas: health (vida) e status
-    health/       /health: prontidão (banco + Auth), alvo do smoke test do deploy
-  components/     ui/ (design system), forms/, feedback/ (Toast, ConfirmDialog), layout/ (Header,
-                  Footer, AuthShell), withAuth.js (guarda das páginas privadas)
-  contexts/       AuthContext (fonte única da sessão) e ToastContext
-  services/       regra de negócio: validação, chamadas ao Supabase, DTO e mensagem de erro
-    utils/        baseService (sessão e erros), mappers, validators, logger
-  lib/            supabase.js (cliente único), utils/format.js (moeda, data, valor), config/,
-                  security/ (CSP, rate limit), health/ (checagens do /health e do /api/status)
-  proxy.js        CSP com nonce por requisição (o antigo middleware do Next.js)
-  styles/         globals.css e design-tokens.css (única fonte de variáveis CSS)
-supabase/         config.toml do Supabase local e migrations/ (schema do banco)
-tests/            unit/, integration/, regression/, e2e/, acceptance/, load/, helpers/
-scripts/          dev.js, db-migrations.js, demo.js, load.js, check-agents.js
-infra/            compose.yaml do Postgres puro
+  app/          páginas (App Router) e rotas do servidor: api/ e health/
+  components/   design system (ui/), formulários, feedback, layout e a guarda das páginas privadas
+  contexts/     sessão (AuthContext, fonte única) e toasts
+  services/     regra de negócio: validação, chamadas ao Supabase, DTO e mensagem de erro
+    utils/      sessão e erros, mappers, validadores, logger
+  lib/          cliente Supabase único, formatação, segurança (CSP, rate limit), checagens de saúde
+  proxy.js      CSP com nonce por requisição
+  styles/       estilos globais e design-tokens.css (única fonte de variáveis CSS)
+supabase/       config do Supabase local e migrations/ (schema do banco)
+tests/          um diretório por nível (estratégia de testes)
+scripts/        tooling do npm run
+infra/          Postgres puro para apoio
 ```
 
-Não existe `backend/`, `frontend/` nem `pages/`: o código da aplicação vive em `src/`. O papel de cada
-camada e as regras de código: [convencoes-de-codigo.md](convencoes-de-codigo.md). O banco:
-[banco-de-dados.md](banco-de-dados.md).
+Não existe `backend/`, `frontend/` nem `pages/`. As regras de cada camada:
+[convencoes-de-codigo.md](convencoes-de-codigo.md).
 
-## 2. Decisão
+## 4. Decisão
 
 Avaliadas em 2026-09, quando o projeto precisava de autenticação e autorização confiáveis sem operar
 um backend:
@@ -60,7 +102,7 @@ O que a Opção A exige, e como o projeto atende:
   do usuário. A `SUPABASE_SERVICE_ROLE_KEY` não existe na Vercel.
 - **RLS testado com mais de um usuário**, contra o Supabase real.
 
-## 3. Ponto em aberto: sessão no servidor
+## 5. Ponto em aberto: sessão no servidor
 
 A sessão vive no `localStorage` do navegador, e as páginas privadas são protegidas só no cliente
 (`withAuth`). Hoje isso basta: nenhuma página busca dado no servidor, os dados carregam no navegador e
