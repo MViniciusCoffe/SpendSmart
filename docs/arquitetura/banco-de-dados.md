@@ -23,11 +23,34 @@ identidade com cada linha.
 
 ```mermaid
 erDiagram
-  AUTH_USERS ||--|| PROFILES : owns
-  AUTH_USERS ||--o{ CATEGORIES : owns
-  AUTH_USERS ||--o{ TRANSACTIONS : records
-  CATEGORIES ||--o{ TRANSACTIONS : classifies
+  AUTH_USERS ||--|| PROFILES : "tem um perfil"
+  AUTH_USERS ||--o{ CATEGORIES : "cria"
+  AUTH_USERS ||--o{ TRANSACTIONS : "registra"
+  CATEGORIES ||--o{ TRANSACTIONS : "classifica (mesmo dono e tipo)"
+
+  AUTH_USERS {
+    uuid id PK
+  }
+  PROFILES {
+    uuid id PK, FK
+  }
+  CATEGORIES {
+    bigint id PK
+    uuid user_id FK
+    text type
+  }
+  TRANSACTIONS {
+    bigint id PK
+    uuid user_id FK
+    bigint category_id FK
+    text type
+  }
 ```
+
+O diagrama mostra só as chaves (o `type` aparece porque faz parte da FK composta); as colunas estão
+nas tabelas abaixo. Excluir a conta
+(`auth.users`) apaga em cascata o resto. Uma categoria em uso não pode ser apagada fisicamente
+(§3).
 
 Todas as tabelas têm `created_at`, `updated_at` (mantido pelo trigger `update_updated_at_column()`) e
 `deleted_at` (soft delete). As três estão em 3FN.
